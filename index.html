@@ -96,6 +96,10 @@
   input[type=text] { font: inherit; padding: 12px; border-radius: 12px; border: 2px solid #d6d0c3; width: 100%; -webkit-user-select: text; user-select: text; }
   .big { font-size: 56px; font-weight: 800; margin: 6px 0; }
   .hidden { display: none !important; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { padding: 9px 6px; border-bottom: 1px solid #eee8dc; text-align: left; vertical-align: top; }
+  th { color: #5b5f6b; font-weight: 600; }
+  .warn { color: #b3471c; font-weight: 600; } .good { color: #1d6b42; font-weight: 600; }
   .coach { display: flex; align-items: center; gap: 16px; background: #fff8e8; border-left: 8px solid #9b4dca; }
   .coach .face { font-size: 54px; line-height: 1; position: relative; padding-top: 18px; }
   .coach .hat { position: absolute; top: -6px; left: 8px; font-size: 38px; }
@@ -128,13 +132,14 @@
 
 <!-- HOME -->
 <section class="screen on" id="home">
+  <h2 id="hello" style="margin-top:0">Hey there!</h2>
   <div class="card coach"><div class="face"><span class="hat" id="hatHome"></span>👩🏾‍🦱</div><div><b>Auntie Pearl says:</b><br><span id="pearlSays"></span></div></div>
   <div class="card">
     <div class="meta">Level <b id="lvlNum">1</b>: <b id="lvlTitle"></b></div>
     <div class="bar" style="margin:8px 0 4px"><i id="xpBar" style="background:#9b4dca"></i></div>
     <div class="meta" id="xpText"></div>
   </div>
-  <button class="tile story" onclick="openStory()"><b>🎬 Story mode: The Big Family Reunion</b><span id="storySub">Play episodes, earn stars, unlock what happens next!</span></button>
+  <button class="tile story" onclick="openStory()"><b>🎬 Story mode</b><span id="storySub">Play episodes, earn stars, unlock what happens next!</span></button>
   <div class="grid" style="margin-top:14px">
     <button class="tile small shop" onclick="openShop()"><b>👒 Auntie's hat closet</b><span>Spend your coins on hats for Auntie Pearl</span></button>
   </div>
@@ -146,13 +151,66 @@
   </div>
   <h3>Today</h3>
   <div class="card"><div id="todayStats" class="meta">No practice yet today.</div></div>
+  <div style="text-align:center;margin-top:28px"><button class="btn ghost" onclick="openPin()">👤 Grown-ups</button></div>
+</section>
+
+<!-- WELCOME (first launch) -->
+<section class="screen" id="welcome">
+  <div class="card coach"><div class="face">👩🏾‍🦱</div><div><b>Auntie Pearl says:</b><br>Well hey there, sugar! Before we get started, what's your name?</div></div>
+  <div class="card">
+    <input type="text" id="nameIn" placeholder="Your first name" maxlength="20" autocomplete="off">
+    <div class="row"><button class="btn" onclick="saveName()">That's me! ▶</button></div>
+  </div>
+</section>
+
+<!-- GROWN-UP PIN -->
+<section class="screen" id="pin">
+  <button class="btn ghost back" onclick="go('home')">‹ Home</button>
+  <div class="card">
+    <h2 id="pinTitle">Grown-ups only</h2>
+    <p class="meta" id="pinMsg"></p>
+    <input type="password" id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="PIN" autocomplete="off">
+    <div class="row"><button class="btn" onclick="pinGo()">Open</button></div>
+    <div class="fb" id="pinFb"></div>
+  </div>
+</section>
+
+<!-- GROWN-UP PROGRESS VIEW -->
+<section class="screen" id="parent">
+  <button class="btn ghost back" onclick="go('home')">‹ Home</button>
+  <h2>📊 Progress for <span id="pName"></span></h2>
+  <div class="grid" id="pSummary"></div>
+  <h3>Math skills (weakest first)</h3>
+  <div class="card"><table id="pSkills"></table></div>
+  <h3>Recent activity</h3>
+  <div class="card"><table id="pLog"></table></div>
+  <h3>Send yourself a report</h3>
+  <div class="card">
+    <p class="meta">Opens the iPad share sheet so you can text, email, or AirDrop a summary to yourself.</p>
+    <div class="row"><button class="btn" onclick="shareReport()">Share report</button></div>
+    <textarea id="pReport" class="hidden" readonly></textarea>
+  </div>
+  <h3>Settings</h3>
+  <div class="card">
+    <b>Live tracking to your Google Sheet</b>
+    <p class="meta">Paste your Google Apps Script web app link (see the setup guide). Each time she starts, finishes, or quits an activity, a row is added to your sheet, with the time.</p>
+    <input type="text" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <div class="row"><button class="btn" onclick="saveSync()">Save &amp; send a test row</button></div>
+    <div class="meta" id="syncStatus" style="margin-top:8px"></div>
+    <hr style="border:0;border-top:1px solid #e3ded3;margin:20px 0">
+    <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlockAll" style="width:26px;height:26px" onchange="S.unlockAll = this.checked; save()"> Unlock all story episodes (skip ahead to the harder math)</label>
+    <div class="row">
+      <button class="btn ghost" onclick="renameKid()">Change her name</button>
+      <button class="btn ghost" onclick="resetPin()">Change PIN</button>
+    </div>
+  </div>
 </section>
 
 <!-- STORY MAP -->
 <section class="screen" id="story">
   <button class="btn ghost back" onclick="go('home')">‹ Home</button>
-  <h2>🎬 The Big Family Reunion</h2>
-  <p class="meta">The whole family is coming to town and Auntie Pearl needs your help with everything! Get at least 6 out of 10 to earn a star and unlock the next episode.</p>
+  <h2>🎬 Story mode</h2>
+  <p class="meta">The whole family is coming to town and Auntie Pearl needs your help with everything! Get at least 6 out of 10 to earn a star and unlock the next episode. Season 2 has harder math.</p>
   <div id="episodes"></div>
 </section>
 
@@ -315,17 +373,22 @@ function streak() {
 // ---------- Auntie Pearl: an original coach character (family-comedy style) ----------
 var PEARL = {
   hello: [
+    'Hey {n}! Go get your snack and sit down. We are studying today!',
+    '{n}, your brain is a muscle and Auntie is your trainer. Let\'s work!',
+    'Look who showed up! {n}, I\'m proud of you already.',
     'Baby, go get your snack and sit down. We are studying today!',
     'Ten minutes now saves a whole lot of drama later. Let\'s go!',
     'Your brain is like my pound cake: it gets better with practice.',
     'Phone down, focus up. Auntie believes in you!',
     'In this family, we show up. So let\'s show up!'
   ],
-  right: ['Now THAT\'S what I\'m talking about! 🙌', 'Look at you, smart as a whip! ⭐', 'Mm-hmm. I knew you had it in you. ✅',
+  right: ['That\'s my {n}! 🙌', '{n}, you are on FIRE today! 🔥', 'Now THAT\'S what I\'m talking about! 🙌', 'Look at you, smart as a whip! ⭐', 'Mm-hmm. I knew you had it in you. ✅',
           'Somebody call the family, we got a genius! 🎉', 'Child, you didn\'t even break a sweat! 💅'],
   hint: ['Hold on now, slow down, sugar.', 'Mm-mm, not quite, baby.', 'Close, but Auntie needs you to look again.'],
   miss: ['That\'s alright, we learn from it.', 'No drama, just learning.', 'Don\'t you fret. Here\'s how it goes.']
 };
+
+function say(arr) { return pick(arr).replace(/\{n\}/g, S.name || 'baby'); }
 
 // ---------- helpers ----------
 function $(id) { return document.getElementById(id); }
@@ -335,6 +398,7 @@ function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { va
 function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a || 1; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function go(id) {
+  if (CUR && ['mathQuiz', 'gramQuiz', 'cards', 'results'].indexOf(id) < 0) closeOpen('quit'); // left a round early
   var s = document.querySelectorAll('.screen');
   for (var i = 0; i < s.length; i++) s[i].classList.remove('on');
   $(id).classList.add('on'); window.scrollTo(0, 0);
@@ -388,7 +452,7 @@ var MATH = [
     else if (t === 1) { x = ri(500, 999) / 100; y = ri(11, 499) / 100; ans = Math.round((x - y) * 100); q = x.toFixed(2) + ' − ' + y.toFixed(2); st = ['Line up the decimal points.', 'Subtract, borrowing if you need to.']; }
     else { x = ri(11, 99) / 10; y = ri(2, 9); ans = Math.round(x * y * 100); q = x.toFixed(1) + ' × ' + y; st = ['Ignore the point: ' + Math.round(x * 10) + ' × ' + y + ' = ' + Math.round(x * 10) * y + '.', 'There is 1 decimal place in the problem, so put 1 in the answer.']; }
     st.push('Answer: ' + (ans / 100) + '.');
-    return { q: q + ' = ?', n: ans, d: 100, fmt: 'Decimal answer, like 4.35', steps: st };
+    return { q: q + ' = ?', n: ans, d: 100, dec: true, fmt: 'Decimal answer, like 4.35', steps: st };
   } },
   { id: 'pct', name: 'Percents', gen: function () {
     var p = pick([5, 10, 15, 20, 25, 30, 40, 50, 60, 75]), n = ri(2, 20) * 20, ans = p * n / 100;
@@ -432,12 +496,114 @@ var MATH = [
     return { q: a + ' × ' + b + ' − ' + e + ' ÷ ' + d + ' = ?', n: a * b - e / d, d: 1, fmt: 'Number answer', steps: ['Multiply and divide first, left to right: ' + a + ' × ' + b + ' = ' + a * b + ' and ' + e + ' ÷ ' + d + ' = ' + e / d + '.', 'Then subtract: ' + a * b + ' − ' + e / d + ' = ' + (a * b - e / d) + '.'] };
   } }
 ];
-MATH.push({ id: 'mix', name: '🎲 Mix of everything', gen: function () { return pick(MATH.slice(0, MATH.length - 1)).gen(); } });
+// ---------- harder topics (grade 7-8) ----------
+function neg(n) { return n < 0 ? '−' + (-n) : String(n); }
+function lin(a, b) { // "−3x + 7", "4x − 9"
+  var ax = a === 1 ? 'x' : a === -1 ? '−x' : neg(a) + 'x';
+  return ax + (b < 0 ? ' − ' + (-b) : ' + ' + b);
+}
+function nz(a, b) { var v; do { v = ri(a, b); } while (v === 0 || v === 1 || v === -1); return v; }
+var HARD = [
+  { id: 'mixedNum', name: 'Mixed numbers', gen: function () {
+    var b = pick([2, 3, 4, 5, 6, 8]), d = pick([2, 3, 4, 5, 6, 8]), a = coprimeTop(b), c = coprimeTop(d), w2 = ri(1, 4), plus = Math.random() < 0.6;
+    var w1 = plus ? ri(1, 5) : w2 + ri(1, 3);
+    var N1 = w1 * b + a, N2 = w2 * d + c, L = b * d / gcd(b, d), A = N1 * L / b, C = N2 * L / d, N = plus ? A + C : A - C;
+    return { q: w1 + ' ' + a + '/' + b + (plus ? ' + ' : ' − ') + w2 + ' ' + c + '/' + d + ' = ?', n: N, d: L, fmt: 'Mixed number, like 3 1/4 (use the space key)',
+      steps: ['Make improper fractions: ' + w1 + ' ' + a + '/' + b + ' = ' + N1 + '/' + b + ' and ' + w2 + ' ' + c + '/' + d + ' = ' + N2 + '/' + d + '.',
+        'Common denominator ' + L + ': ' + A + '/' + L + ' and ' + C + '/' + L + '.',
+        (plus ? 'Add' : 'Subtract') + ' the tops: ' + N + '/' + L + '.', 'As a mixed number: ' + mixed(N, L) + '.'] };
+  } },
+  { id: 'exp', name: 'Exponents & square roots', gen: function () {
+    var t = ri(0, 4), a, b, k;
+    if (t === 0) { a = ri(2, 15); return { q: a + '² = ?', n: a * a, d: 1, fmt: 'Number answer', steps: ['² means multiply the number by itself.', a + ' × ' + a + ' = ' + a * a + '.'] }; }
+    if (t === 1) { a = ri(2, 6); return { q: a + '³ = ?', n: a * a * a, d: 1, fmt: 'Number answer', steps: ['³ means use it as a factor 3 times.', a + ' × ' + a + ' × ' + a + ' = ' + a * a * a + '.'] }; }
+    if (t === 2) { a = ri(2, 15); return { q: '√' + a * a + ' = ?', n: a, d: 1, fmt: 'Number answer', steps: ['Square root asks: what number times itself makes ' + a * a + '?', a + ' × ' + a + ' = ' + a * a + ', so the answer is ' + a + '.'] }; }
+    if (t === 3) { a = ri(2, 9); b = ri(2, 9); return { q: a + '² + ' + b + '² = ?', n: a * a + b * b, d: 1, fmt: 'Number answer', steps: ['Do the exponents first: ' + a + '² = ' + a * a + ' and ' + b + '² = ' + b * b + '.', 'Then add: ' + (a * a + b * b) + '.'] }; }
+    a = ri(2, 5); k = pick([2, 3]);
+    return { q: '(−' + a + ')' + (k === 2 ? '²' : '³') + ' = ?', n: Math.pow(-a, k), d: 1, fmt: 'Use the − key for negatives', steps: ['Multiply −' + a + ' by itself ' + k + ' times.', k === 2 ? 'Negative × negative = positive.' : 'Negative × negative × negative = negative.', 'Answer: ' + neg(Math.pow(-a, k)) + '.'] };
+  } },
+  { id: 'prop', name: 'Proportions', gen: function () {
+    var t = ri(0, 2), a = ri(1, 9), b = ri(2, 9), k = ri(2, 9), p, m;
+    if (t === 0) { p = ri(2, 5); k = ri(4, 8); m = ri(3, 12);
+      return { q: p + ' sweet potato pies feed ' + p * k + ' people at church. How many pies are needed for ' + m * k + ' people?', n: m, d: 1, fmt: 'Number answer',
+        steps: ['People per pie: ' + p * k + ' ÷ ' + p + ' = ' + k + '.', 'Pies needed: ' + m * k + ' ÷ ' + k + ' = ' + m + '.'] }; }
+    if (t === 1) return { q: a + '/' + b + ' = x/' + b * k + '   What is x?', n: a * k, d: 1, fmt: 'What is x?', steps: [b + ' × ' + k + ' = ' + b * k + ', so the bottom was multiplied by ' + k + '.', 'Do the same to the top: ' + a + ' × ' + k + ' = ' + a * k + '.'] };
+    return { q: a + '/' + b + ' = ' + a * k + '/x   What is x?', n: b * k, d: 1, fmt: 'What is x?', steps: [a + ' × ' + k + ' = ' + a * k + ', so the top was multiplied by ' + k + '.', 'Do the same to the bottom: ' + b + ' × ' + k + ' = ' + b * k + '.'] };
+  } },
+  { id: 'pct2', name: 'Tax, tips & sales', gen: function () {
+    var price = ri(12, 90), t = ri(0, 2), p = pick(t === 0 ? [15, 18, 20, 25] : t === 1 ? [6, 7, 8, 9] : [10, 15, 20, 25, 30, 40]), money = function (c) { return (c / 100).toFixed(2); };
+    if (t === 0) return { q: 'The family dinner bill was $' + price + '. Auntie Pearl leaves a ' + p + '% tip. How much is the tip?', n: price * p, d: 100, dec: true, fmt: 'Money answer, like 12.50',
+      steps: [p + '% = ' + (p / 100) + '.', (p / 100) + ' × ' + price + ' = $' + money(price * p) + '.'] };
+    if (t === 1) return { q: 'Sneakers cost $' + price + ' plus ' + p + '% sales tax. What is the total?', n: price * (100 + p), d: 100, dec: true, fmt: 'Money answer, like 12.50',
+      steps: ['Tax: ' + (p / 100) + ' × ' + price + ' = $' + money(price * p) + '.', 'Total: ' + price + ' + ' + money(price * p) + ' = $' + money(price * (100 + p)) + '.'] };
+    return { q: 'A $' + price + ' Easter dress is ' + p + '% off. What is the sale price?', n: price * (100 - p), d: 100, dec: true, fmt: 'Money answer, like 12.50',
+      steps: ['Discount: ' + (p / 100) + ' × ' + price + ' = $' + money(price * p) + '.', 'Sale price: ' + price + ' − ' + money(price * p) + ' = $' + money(price * (100 - p)) + '.'] };
+  } },
+  { id: 'pctChange', name: 'Percent increase & decrease', gen: function () {
+    var old = pick([20, 40, 80, 100, 120, 200, 400]), p = pick([10, 20, 25, 50, 75]), up = Math.random() < 0.5, ch = old * p / 100, nw = up ? old + ch : old - ch;
+    if (Math.random() < 0.5) return { q: 'Uncle Ray bought sneakers for $' + old + ' and sold them for $' + nw + '. By what percent did the price go ' + (up ? 'up' : 'down') + '?', n: p, d: 1, fmt: 'Just the number (no % sign)',
+      steps: ['Change: ' + nw + ' − ' + old + ' = ' + (nw - old) + '.', 'Divide the change by the ORIGINAL: ' + ch + ' ÷ ' + old + ' = ' + (p / 100) + '.', 'As a percent: ' + p + '%.'] };
+    return { q: 'A $' + old + ' game console price goes ' + (up ? 'up' : 'down') + ' by ' + p + '%. What is the new price?', n: nw, d: 1, fmt: 'Number answer',
+      steps: [p + '% of ' + old + ' = ' + ch + '.', (up ? 'Add: ' + old + ' + ' + ch : 'Subtract: ' + old + ' − ' + ch) + ' = $' + nw + '.'] };
+  } },
+  { id: 'area', name: 'Area & perimeter', gen: function () {
+    var t = ri(0, 3), w = ri(3, 15), h = ri(3, 12), b, cw, ch;
+    if (t === 0) return { q: 'Grandma\'s garden is ' + w + ' ft by ' + h + ' ft. What is its area in square feet?', n: w * h, d: 1, fmt: 'Number answer', steps: ['Area of a rectangle = length × width.', w + ' × ' + h + ' = ' + w * h + ' sq ft.'] };
+    if (t === 1) { b = 2 * ri(2, 9); return { q: 'A triangle has a base of ' + b + ' cm and a height of ' + h + ' cm. What is its area?', n: b * h / 2, d: 1, fmt: 'Number answer', steps: ['Area of a triangle = ½ × base × height.', '½ × ' + b + ' × ' + h + ' = ' + b * h / 2 + ' sq cm.'] }; }
+    if (t === 2) return { q: 'Uncle Ray is putting a fence around a ' + w + ' m by ' + h + ' m yard. How many meters of fence does he need?', n: 2 * (w + h), d: 1, fmt: 'Number answer', steps: ['Perimeter = add all four sides.', w + ' + ' + h + ' + ' + w + ' + ' + h + ' = ' + 2 * (w + h) + ' m.'] };
+    w = ri(8, 15); h = ri(6, 12); cw = ri(2, w - 3); ch = ri(2, h - 3);
+    return { q: 'An L-shaped room is a ' + w + ' × ' + h + ' rectangle with a ' + cw + ' × ' + ch + ' corner cut out. What is its area?', n: w * h - cw * ch, d: 1, fmt: 'Number answer',
+      steps: ['Whole rectangle: ' + w + ' × ' + h + ' = ' + w * h + '.', 'Cut-out corner: ' + cw + ' × ' + ch + ' = ' + cw * ch + '.', 'Subtract: ' + w * h + ' − ' + cw * ch + ' = ' + (w * h - cw * ch) + '.'] };
+  } },
+  { id: 'circle', name: 'Circles (π = 3.14)', gen: function () {
+    var r = ri(1, 10), t = ri(0, 2), v;
+    if (t === 0) { v = 628 * r; return { q: 'A round cake has a radius of ' + r + ' in. What is its circumference? (π = 3.14)', n: v, d: 100, dec: true, fmt: 'Decimal answer', steps: ['Circumference = 2 × π × r.', '2 × 3.14 × ' + r + ' = ' + v / 100 + ' in.'] }; }
+    if (t === 1) { v = 314 * 2 * r; return { q: 'A round table is ' + 2 * r + ' ft across (diameter). What is its circumference? (π = 3.14)', n: v, d: 100, dec: true, fmt: 'Decimal answer', steps: ['Circumference = π × diameter.', '3.14 × ' + 2 * r + ' = ' + v / 100 + ' ft.'] }; }
+    v = 314 * r * r;
+    return { q: 'A circle has a radius of ' + r + ' m. What is its area? (π = 3.14)', n: v, d: 100, dec: true, fmt: 'Decimal answer', steps: ['Area = π × r².', r + '² = ' + r * r + '.', '3.14 × ' + r * r + ' = ' + v / 100 + ' sq m.'] };
+  } },
+  { id: 'stats', name: 'Mean, median & range', gen: function () {
+    var t = ri(0, 3), xs, i, s;
+    if (t === 0) {
+      var m = ri(10, 25); do { xs = []; s = 0; for (i = 0; i < 4; i++) { xs.push(ri(m - 8, m + 8)); s += xs[i]; } xs.push(5 * m - s); } while (xs[4] < 2 || xs[4] > 40);
+      return { q: 'Cousin Dre scored ' + xs.join(', ') + ' points in 5 games. What is his mean (average)?', n: m, d: 1, fmt: 'Number answer', steps: ['Add them: ' + xs.join(' + ') + ' = ' + 5 * m + '.', 'Divide by how many games: ' + 5 * m + ' ÷ 5 = ' + m + '.'] };
+    }
+    var n = t === 3 ? 6 : 5; xs = []; for (i = 0; i < n; i++) xs.push(ri(2, 40));
+    var sorted = xs.slice().sort(function (a, b) { return a - b; });
+    if (t === 1) return { q: 'Points scored: ' + xs.join(', ') + '. What is the median?', n: sorted[2], d: 1, fmt: 'Number answer', steps: ['Put them in order: ' + sorted.join(', ') + '.', 'The middle number is ' + sorted[2] + '.'] };
+    if (t === 2) return { q: 'Points scored: ' + xs.join(', ') + '. What is the range?', n: sorted[n - 1] - sorted[0], d: 1, fmt: 'Number answer', steps: ['Range = biggest − smallest.', sorted[n - 1] + ' − ' + sorted[0] + ' = ' + (sorted[n - 1] - sorted[0]) + '.'] };
+    return { q: 'Points scored: ' + xs.join(', ') + '. What is the median?', n: sorted[2] + sorted[3], d: 2, dec: true, fmt: 'Number answer (can be a decimal like 12.5)',
+      steps: ['Put them in order: ' + sorted.join(', ') + '.', 'With 6 numbers, average the middle two: (' + sorted[2] + ' + ' + sorted[3] + ') ÷ 2 = ' + (sorted[2] + sorted[3]) / 2 + '.'] };
+  } },
+  { id: 'dist', name: 'Distributive property', gen: function () {
+    var a = ri(2, 7), x = ri(-6, 10), b = ri(-6, 9) || 3, c = a * (x + b);
+    return { q: a + '(' + lin(1, b) + ') = ' + neg(c), n: x, d: 1, fmt: 'What is x?',
+      steps: ['Distribute: ' + a + ' × x + ' + a + ' × ' + neg(b) + ' → ' + lin(a, a * b) + ' = ' + neg(c) + '.', (a * b < 0 ? 'Add ' + (-a * b) : 'Subtract ' + a * b) + ' on both sides: ' + a + 'x = ' + neg(a * x) + '.', 'Divide by ' + a + ': x = ' + neg(x) + '.'] };
+  } },
+  { id: 'eq2', name: 'Two-step equations (negatives)', gen: function () {
+    var a = nz(-8, 8), x = ri(-10, 10), b = ri(-20, 20) || 5, c = a * x + b;
+    return { q: lin(a, b) + ' = ' + neg(c), n: x, d: 1, fmt: 'What is x? (use − for negatives)',
+      steps: [(b < 0 ? 'Add ' + (-b) : 'Subtract ' + b) + ' on both sides: ' + neg(a) + 'x = ' + neg(a * x) + '.', 'Divide both sides by ' + neg(a) + ': x = ' + neg(x) + '.'] };
+  } },
+  { id: 'rate2', name: 'Speed, distance & time', gen: function () {
+    var t = ri(0, 3), mph = ri(45, 70), h = ri(2, 6), g = ri(5, 12), mpg = ri(18, 35);
+    if (t === 0) return { q: 'On the road trip, Uncle Ray drove ' + mph * h + ' miles in ' + h + ' hours. What was his average speed in mph?', n: mph, d: 1, fmt: 'Number answer', steps: ['Speed = distance ÷ time.', mph * h + ' ÷ ' + h + ' = ' + mph + ' mph.'] };
+    if (t === 1) return { q: 'Auntie Pearl drives at ' + mph + ' mph for ' + h + '.5 hours. How far does she go?', n: mph * (2 * h + 1), d: 2, dec: true, fmt: 'Number answer (can be a decimal)', steps: ['Distance = speed × time.', mph + ' × ' + h + '.5 = ' + mph * (2 * h + 1) / 2 + ' miles.'] };
+    if (t === 2) return { q: 'The van used ' + g + ' gallons of gas to drive ' + g * mpg + ' miles. How many miles per gallon is that?', n: mpg, d: 1, fmt: 'Number answer', steps: ['Miles per gallon = miles ÷ gallons.', g * mpg + ' ÷ ' + g + ' = ' + mpg + '.'] };
+    return { q: 'Grandma Lou\'s house is ' + mph * h + ' miles away. At ' + mph + ' mph, how many hours will it take?', n: h, d: 1, fmt: 'Number answer', steps: ['Time = distance ÷ speed.', mph * h + ' ÷ ' + mph + ' = ' + h + ' hours.'] };
+  } }
+];
+MATH.push({ id: 'mix', name: '🎲 Mix of everything', gen: function () { return pick(MATH.slice(0, 8)).gen(); } });
+HARD.forEach(function (t) { t.hard = true; MATH.push(t); });
+MATH.push({ id: 'mix2', name: '🔥 Hard mix', hard: true, gen: function () { return pick(HARD).gen(); } });
+function ansStr(c) { return c.dec ? String(+(c.n / c.d).toFixed(2)) : mixed(c.n, c.d); }
+
 
 var M = null; // current math round
 function startMath(id, ep) {
   var topic = MATH.filter(function (t) { return t.id === id; })[0];
   M = { topic: topic, i: 0, score: 0, cur: null, input: '', tries: 0, ep: ep };
+  logStart('math', ep != null ? 'Episode ' + (ep + 1) + ': ' + EPISODES[ep].t : 'Practice: ' + topic.name, id);
   GAME.combo = 0;
   go('mathQuiz'); mathShow();
 }
@@ -471,18 +637,18 @@ function mathCheck() {
     logAnswer(M.tries === 1);
     var note = '';
     var p = parseNum(M.input), s = simp(p[0], p[1]);
-    if (c.d !== 100 && (Math.abs(p[0]) !== Math.abs(s[0]) && M.input.indexOf('.') < 0)) note = ' Tip: you can simplify that to <b>' + mixed(c.n, c.d) + '</b>.';
-    fb.className = 'fb ok'; fb.innerHTML = pick(PEARL.right) + award(M.tries === 1) + note;
+    if (!c.dec && (Math.abs(p[0]) !== Math.abs(s[0]) && M.input.indexOf('.') < 0)) note = ' Tip: you can simplify that to <b>' + mixed(c.n, c.d) + '</b>.';
+    fb.className = 'fb ok'; fb.innerHTML = say(PEARL.right) + award(M.tries === 1) + note;
     $('mPad').classList.add('hidden'); $('mAfter').classList.remove('hidden');
   } else {
     fb.className = 'fb no';
     if (M.tries === 1) {
       GAME.combo = 0;
-      fb.innerHTML = pick(PEARL.hint) + ' Hint: ' + esc(c.steps[0]);
+      fb.innerHTML = say(PEARL.hint) + ' Hint: ' + esc(c.steps[0]);
       M.input = ''; drawInput();
     } else {
       logAnswer(false);
-      fb.innerHTML = pick(PEARL.miss) + ' The answer is <b>' + (c.d === 100 && c.fmt.indexOf('Decimal') === 0 ? c.n / 100 : mixed(c.n, c.d)) + '</b>. Here\'s how:<ol class="steps">' +
+      fb.innerHTML = say(PEARL.miss) + ' The answer is <b>' + ansStr(c) + '</b>. Here\'s how:<ol class="steps">' +
         c.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
       $('mPad').classList.add('hidden'); $('mAfter').classList.remove('hidden');
     }
@@ -491,6 +657,7 @@ function mathCheck() {
 function mathNext() {
   M.i++;
   if (M.i < 10) return mathShow();
+  logFinish(M.score, 10);
   if (M.ep != null) return finishEpisode(M.ep, M.score, 10);
   var id = M.topic.id, prev = S.best[id] || 0;
   if (M.score > prev) { S.best[id] = M.score; save(); }
@@ -500,15 +667,15 @@ function showResults(score, total, newBest, back, again) {
   $('rScore').textContent = score + '/' + total;
   var pct = score / total;
   $('rMsg').textContent = (newBest ? 'New personal best! ' : '') +
-    (pct === 1 ? 'Perfect! Auntie Pearl is putting this one on the fridge! 🏆' : pct >= 0.8 ? 'Mm-hmm! That\'s my smart girl. 🌟' : pct >= 0.5 ? 'Not bad, baby. One more round and you\'ll have it. 💪' : 'We don\'t quit in this family. Let\'s go again! 🌱');
+    (pct === 1 ? 'Perfect! Auntie Pearl is putting this one on the fridge! 🏆' : pct >= 0.8 ? 'Mm-hmm! That\'s my smart ' + (S.name || 'girl') + '! 🌟' : pct >= 0.5 ? 'Not bad, baby. One more round and you\'ll have it. 💪' : 'We don\'t quit in this family. Let\'s go again! 🌱');
   $('rBack').onclick = back; $('rAgain').onclick = again;
   $('rStars').textContent = ''; $('rLoot').textContent = ''; $('rNext').classList.add('hidden');
   go('results');
 }
 function buildMathMenu() {
-  $('mathTopics').innerHTML = MATH.map(function (t) {
-    var b = S.best[t.id];
-    return '<button class="tile math small" onclick="startMath(\'' + t.id + '\')"><b>' + t.name + '</b><span>' + (b != null ? 'Best: ' + b + '/10' : 'Not tried yet') + '</span></button>';
+  $('mathTopics').innerHTML = MATH.map(function (t, i) {
+    var b = S.best[t.id], head = t.hard && !MATH[i - 1].hard ? '<h3 style="width:100%;margin-bottom:0">🔥 Harder topics (grades 7–8)</h3>' : '';
+    return head + '<button class="tile math small" onclick="startMath(\'' + t.id + '\')"><b>' + t.name + '</b><span>' + (b != null ? 'Best: ' + b + '/10' : 'Not tried yet') + '</span></button>';
   }).join('');
 }
 (function buildPad() {
@@ -656,6 +823,7 @@ function vocabSet(deck) {
 function startGram(id, ep) {
   var set = id.indexOf('vocab:') === 0 ? vocabSet(id.slice(6)) : GRAMMAR[id];
   G = { id: id, set: set, qs: shuffle(set.qs).slice(0, 10), i: 0, score: 0, ep: ep };
+  logStart('english', ep != null ? 'Episode ' + (ep + 1) + ': ' + EPISODES[ep].t : 'Practice: ' + set.name, id);
   GAME.combo = 0;
   go('gramQuiz'); gramShow();
 }
@@ -679,12 +847,13 @@ function gramPick(i) {
     if (bi === q[2]) bs[k].className = 'right'; else if (bi === i) bs[k].className = 'wrong';
   }
   $('gFb').className = 'fb ' + (ok ? 'ok' : 'no');
-  $('gFb').innerHTML = esc(ok ? pick(PEARL.right) : pick(PEARL.miss)) + loot + ' ' + esc(q[3]);
+  $('gFb').innerHTML = esc(ok ? say(PEARL.right) : say(PEARL.miss)) + loot + ' ' + esc(q[3]);
   $('gAfter').classList.remove('hidden');
 }
 function gramNext() {
   G.i++;
   if (G.i < G.qs.length) return gramShow();
+  logFinish(G.score, G.qs.length);
   if (G.ep != null) return finishEpisode(G.ep, G.score, G.qs.length);
   var key = 'g_' + G.id, prev = S.best[key] || 0, id = G.id;
   if (G.score > prev) { S.best[key] = G.score; save(); }
@@ -710,6 +879,7 @@ function startDeck(name) {
   var queue = shuffle(due).concat(shuffle(fresh).slice(0, NEW_PER_DAY));
   var back = name === 'mine' ? 'mine' : 'engMenu';
   C = { name: name, queue: queue, done: 0, back: back };
+  logStart('cards', 'Flashcards: ' + (name === 'mine' ? 'My cards' : name === 'vocab' ? 'Word power' : 'Reading & writing terms'), name);
   $('cBack').onclick = function () { go(back); if (back === 'mine') openMine(); };
   $('cDoneBack').onclick = $('cBack').onclick;
   go('cards'); cardShow();
@@ -717,6 +887,7 @@ function startDeck(name) {
 function cardShow() {
   var c = C.queue[0];
   if (!c) {
+    if (CUR && CUR.kind === 'cards') logFinish(null, null, C.done);
     $('cCard').classList.add('hidden'); $('cRate').classList.add('hidden'); $('cDone').classList.remove('hidden');
     $('cMeta').textContent = '';
     $('cDoneMsg').textContent = C.done ? 'All done for now! You reviewed ' + C.done + ' cards. They\'ll come back when it\'s time to review.' : 'Nothing to review right now. Come back tomorrow!';
@@ -829,15 +1000,34 @@ var EPISODES = [
   { t: 'Seating Chart Chaos', k: 'math', id: 'ops', s: 'Auntie Pearl is making the seating chart, and if you don\'t do the math in the right order, the two aunties who aren\'t speaking will end up side by side. Order of operations, baby!' },
   { t: 'Cookout Shopping on a Budget', k: 'math', id: 'ratio', s: 'The cookout money is tight. Figure out unit prices so Auntie Pearl gets the best deal, and still has enough left over for her new church hat.' },
   { t: 'Writing the Reunion Program', k: 'gram', id: 'punct', s: 'The reunion program goes to the printer tonight, and it\'s full of run-ons and missing commas. Fix it up so the family looks good!' },
-  { t: 'The Grand Finale', k: 'math', id: 'mix', s: 'It\'s reunion day! Everything you learned comes together now. The whole family is watching... no pressure, sugar. 😉' }
+  { t: 'The Grand Finale', k: 'math', id: 'mix', s: 'It\'s reunion day! Everything you learned comes together now. The whole family is watching... no pressure, sugar. 😉' },
+  { season: 2, t: 'Gas Money for the Road Trip', k: 'math', id: 'rate2', s: 'The whole family is driving down to Grandma Lou\'s in Uncle Ray\'s old van. Somebody has to figure out speed, miles, and gas, and Uncle Ray says he\'s "too busy driving." Mm-hmm.' },
+  { season: 2, t: 'Grandma Lou\'s Quilt Squares', k: 'math', id: 'mixedNum', s: 'Grandma Lou is sewing a family quilt and every piece is 2 and 3/4 inches of this and 1 and 1/2 inches of that. Help her add up those mixed numbers before she runs out of thread!' },
+  { season: 2, t: 'Tipping at the Roadside Diner', k: 'math', id: 'pct2', s: 'The family stopped at a diner and the bill is BIG. Auntie Pearl always tips right, but she left her reading glasses in the van. Work out the tips, tax, and sale prices for her.' },
+  { season: 2, t: 'Cousin Dre\'s Power Moves', k: 'math', id: 'exp', s: 'Cousin Dre says he can do exponents in his head faster than anybody. Auntie Pearl says, "Prove it." Now it\'s you vs. Dre. Squares, cubes, and square roots!' },
+  { season: 2, t: 'Feeding the Whole Church', k: 'math', id: 'prop', s: 'Pastor just announced Grandma Lou is cooking for the WHOLE church. Use proportions to scale up the recipes so every plate is full.' },
+  { season: 2, t: 'Grandma\'s New Garden', k: 'math', id: 'area', s: 'Grandma Lou wants a garden with collard greens, tomatoes, and a fence to keep Uncle Ray\'s dog out. Figure out the area and perimeter so she buys the right amount of everything.' },
+  { season: 2, t: 'Uncle Ray\'s Get-Rich-Quick Scheme', k: 'math', id: 'pctChange', s: 'Uncle Ray is "flipping sneakers" now. Some went up in price, some went WAY down. Use percent change to find out if he\'s making money or losing it. (We already know.)' },
+  { season: 2, t: 'The Lost Luggage Mystery', k: 'math', id: 'eq2', s: 'Somebody\'s suitcase didn\'t make it into the van, and every clue is an equation with negative numbers. Solve for x and find out whose bag got left at the gas station!' },
+  { season: 2, t: 'Family Basketball Showdown', k: 'math', id: 'stats', s: 'The cousins vs. the uncles, at the park behind Grandma\'s house. Keep the stats: mean, median, and range. Settle who REALLY scored the most.' },
+  { season: 2, t: 'Splitting the Hotel Bill', k: 'math', id: 'dist', s: 'Four families, three hotel rooms, and one very confusing bill. Use the distributive property to sort it out before the front desk calls security.' },
+  { season: 2, t: 'The Big Round Cake', k: 'math', id: 'circle', s: 'Grandma Lou\'s birthday cake is ROUND and HUGE. How much ribbon goes around it? How much frosting covers the top? Circles, baby, with π = 3.14.' },
+  { season: 2, t: 'Season Finale: Home Sweet Home', k: 'math', id: 'mix2', s: 'The road trip is almost over. Everything hard you learned this season comes together. Finish strong, {n}, and the whole family is throwing you a party!' }
 ];
+var S2 = 15; // first Season 2 episode
+function seasonStars(a, b) { var t = 0; for (var i = a; i < b; i++) t += S.stars[i] || 0; return t; }
 function starsFor(score, total) { var p = score / total; return p === 1 ? 3 : p >= 0.8 ? 2 : p >= 0.6 ? 1 : 0; }
 function starStr(n) { return new Array(n + 1).join('⭐') + new Array(4 - n).join('☆'); }
-function unlocked(i) { return i === 0 || (S.stars[i - 1] || 0) >= 1; }
+function unlocked(i) {
+  if (S.unlockAll || i === 0) return true;
+  if (i === S2 && seasonStars(0, S2) >= 10) return true; // Season 2 opens early at 10 stars
+  return (S.stars[i - 1] || 0) >= 1;
+}
 function openStory() {
   $('episodes').innerHTML = EPISODES.map(function (e, i) {
     var open = unlocked(i), st = S.stars[i] || 0;
-    return '<button class="tile small ep' + (open ? '' : ' locked') + '" onclick="' + (open ? 'startEpisode(' + i + ')' : '') + '">' +
+    var head = i === 0 ? '<h3>Season 1: The Big Family Reunion</h3>' : i === S2 ? '<h3>Season 2: The Family Road Trip 🔥 harder math</h3><p class="meta">Opens after Episode 15, or as soon as you have 10 stars in Season 1 (you have ' + seasonStars(0, S2) + ').</p>' : '';
+    return head + '<button class="tile small ep' + (open ? '' : ' locked') + '" onclick="' + (open ? 'startEpisode(' + i + ')' : '') + '">' +
       '<span class="num">' + (open ? i + 1 : '🔒') + '</span><span class="txt"><b>' + esc(e.t) + '</b><span>' + (e.k === 'math' ? 'Math' : 'English') + '</span></span>' +
       '<span class="st">' + (open ? starStr(st) : '') + '</span></button>';
   }).join('');
@@ -846,7 +1036,7 @@ function openStory() {
 function startEpisode(i) {
   var e = EPISODES[i];
   $('epNum').textContent = 'Episode ' + (i + 1) + ' of ' + EPISODES.length;
-  $('epTitle').textContent = e.t; $('epStory').textContent = e.s;
+  $('epTitle').textContent = e.t; $('epStory').textContent = e.s.replace(/\{n\}/g, S.name || 'baby');
   $('hatIntro').textContent = S.hat;
   $('epGo').onclick = function () { if (e.k === 'math') startMath(e.id, i); else startGram(e.id, i); };
   go('epIntro');
@@ -890,11 +1080,172 @@ function hat(i) {
   save(); updateHUD(); openShop();
 }
 
+// ---------- activity log (for the grown-up view) ----------
+S.log = S.log || [];
+S.sync = S.sync || { url: '', queue: [], last: '' };
+var CUR = null; // the round she is in right now
+var STRETCH_CAP = 30 * 60000; // never count more than 30 min of one unbroken stretch
+function pauseActive(e) { if (e.resume) { e.active = (e.active || 0) + Math.min(Date.now() - e.resume, STRETCH_CAP); e.resume = null; } }
+function logStart(kind, label, topic) {
+  closeOpen('quit');
+  var e = { kind: kind, label: label, topic: topic || '', start: Date.now(), end: null, active: 0, resume: Date.now(), status: 'started' };
+  S.log.push(e); if (S.log.length > 600) S.log.splice(0, S.log.length - 600);
+  CUR = e; save(); sendEvent('started', e);
+}
+function logFinish(score, total, reviewed) {
+  if (!CUR) return;
+  var e = CUR; pauseActive(e); e.end = Date.now(); e.score = score; e.total = total; if (reviewed != null) e.reviewed = reviewed;
+  e.status = 'finished'; CUR = null; save(); sendEvent('finished', e);
+}
+function closeOpen(status) {
+  for (var i = S.log.length - 1; i >= 0 && i >= S.log.length - 5; i--) {
+    var e = S.log[i];
+    if (e.status === 'started') { pauseActive(e); e.end = e.lastSeen || Date.now(); e.status = status; save(); sendEvent(status, e); }
+  }
+  CUR = null;
+}
+document.addEventListener('visibilitychange', function () {
+  if (!CUR) return;
+  if (document.hidden) { pauseActive(CUR); CUR.lastSeen = Date.now(); } else { CUR.resume = Date.now(); }
+  save();
+});
+window.addEventListener('pagehide', function () { if (CUR) { pauseActive(CUR); CUR.lastSeen = Date.now(); save(); } });
+
+// ---------- optional live tracking to the parent's own Google Sheet ----------
+function totalStars() { var t = 0; for (var k in S.stars) t += S.stars[k]; return t; }
+function sendEvent(kind, e) {
+  if (!S.sync.url) return;
+  S.sync.queue.push({ time: new Date().toISOString(), student: S.name || '', event: kind, activity: e.label,
+    score: e.score == null ? '' : e.score, total: e.total == null ? '' : e.total,
+    minutes: e.active ? Math.round(e.active / 6000) / 10 : 0, level: level(), stars: totalStars() });
+  if (S.sync.queue.length > 300) S.sync.queue.splice(0, S.sync.queue.length - 300);
+  save(); flushSync();
+}
+var flushing = false;
+function flushSync() {
+  if (flushing || !S.sync.url || !S.sync.queue.length || !window.fetch) return;
+  flushing = true;
+  fetch(S.sync.url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(S.sync.queue[0]) })
+    .then(function () { S.sync.queue.shift(); S.sync.last = new Date().toLocaleString(); save(); flushing = false; flushSync(); })
+    .catch(function () { flushing = false; }); // offline: try again later
+}
+window.addEventListener('online', flushSync);
+function saveSync() {
+  var u = $('syncUrl').value.trim();
+  if (u && !/^https:\/\/script\.google\.com\//.test(u)) { $('syncStatus').textContent = 'That should be a link that starts with https://script.google.com/'; return; }
+  S.sync.url = u; save();
+  if (u) { sendEvent('test', { label: 'Connection test from the iPad' }); $('syncStatus').textContent = 'Saved. A test row was sent. Check your sheet in a few seconds.'; }
+  else $('syncStatus').textContent = 'Live tracking is off.';
+}
+
+// ---------- name + grown-up PIN ----------
+function saveName() {
+  var n = $('nameIn').value.trim();
+  if (!n) return;
+  S.name = n.slice(0, 20); save(); go('home');
+}
+function openPin() {
+  $('pinIn').value = ''; $('pinFb').className = 'fb';
+  $('pinTitle').textContent = S.pin ? 'Grown-ups only' : 'Set a grown-up PIN';
+  $('pinMsg').textContent = S.pin ? 'Enter your PIN to see progress.' : 'Pick a 4–6 digit PIN so only you can open this page. It keeps curious eyes out; it is not bank-level security.';
+  go('pin');
+}
+function pinGo() {
+  var v = $('pinIn').value.trim(), fb = $('pinFb');
+  if (!/^\d{4,6}$/.test(v)) { fb.className = 'fb no'; fb.textContent = 'Use 4 to 6 digits.'; return; }
+  if (!S.pin) { S.pin = v; save(); }
+  else if (v !== S.pin) { fb.className = 'fb no'; fb.textContent = 'That PIN isn\'t right.'; return; }
+  openParent();
+}
+function resetPin() { S.pin = ''; save(); openPin(); }
+function renameKid() { var n = prompt('Her first name:', S.name || ''); if (n && n.trim()) { S.name = n.trim().slice(0, 20); save(); openParent(); } }
+
+// ---------- grown-up progress view ----------
+function fmtTime(ms) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+function fmtDay(ms) { return new Date(ms).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }); }
+function minText(ms) { var m = Math.round((ms || 0) / 60000); return m < 1 ? '<1 min' : m + ' min'; }
+function topicName(id) {
+  var t = MATH.filter(function (x) { return x.id === id; })[0];
+  return t ? t.name : GRAMMAR[id] ? GRAMMAR[id].name : id;
+}
+function tally(from) {
+  var r = { started: 0, finished: 0, quit: 0, ms: 0, q: 0, right: 0 };
+  S.log.forEach(function (e) {
+    if (e.start < from) return;
+    r.started++; if (e.status === 'finished') r.finished++; if (e.status === 'quit') r.quit++;
+    r.ms += (e.active || 0) + (e === CUR && e.resume ? Date.now() - e.resume : 0);
+    if (e.total) { r.q += e.total; r.right += e.score; }
+  });
+  return r;
+}
+function skills() {
+  var by = {};
+  S.log.forEach(function (e) {
+    if (e.kind !== 'math' || e.status !== 'finished' || !e.total) return;
+    var k = e.topic === 'mix' || e.topic === 'mix2' ? null : e.topic; if (!k) return;
+    var b = by[k] || (by[k] = { id: k, n: 0, right: 0, q: 0, best: 0, last: 0 });
+    b.n++; b.right += e.score; b.q += e.total; b.best = Math.max(b.best, e.score); b.last = Math.max(b.last, e.end);
+  });
+  return Object.keys(by).map(function (k) { var b = by[k]; b.pct = Math.round(b.right / b.q * 100); return b; })
+    .sort(function (a, b) { return a.pct - b.pct; });
+}
+function openParent() {
+  $('pName').textContent = S.name || 'your student';
+  var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  var t = tally(d0.getTime()), w = tally(d0.getTime() - 6 * DAY);
+  var tile = function (title, big, sub) { return '<div class="tile small" style="cursor:default"><span>' + title + '</span><b style="font-size:30px">' + big + '</b><span>' + sub + '</span></div>'; };
+  $('pSummary').innerHTML =
+    tile('Today', minText(t.ms), 'Finished ' + t.finished + ' of ' + t.started + ' started' + (t.quit ? ' · quit ' + t.quit : '')) +
+    tile('Last 7 days', minText(w.ms), 'Finished ' + w.finished + ' of ' + w.started + ' started') +
+    tile('Accuracy (7 days)', w.q ? Math.round(w.right / w.q * 100) + '%' : '–', w.q ? w.right + ' of ' + w.q + ' right on the first try' : 'No quizzes yet') +
+    tile('Game progress', 'Lv ' + level(), title() + ' · ⭐ ' + totalStars() + ' stars · ' + streak() + '-day streak');
+  var sk = skills();
+  $('pSkills').innerHTML = sk.length ? '<tr><th>Topic</th><th>Rounds</th><th>Average</th><th>Best</th><th>Last played</th></tr>' + sk.map(function (b) {
+    var tag = b.pct < 60 ? ' <span class="warn">needs practice</span>' : b.pct >= 85 ? ' <span class="good">strong</span>' : '';
+    return '<tr><td>' + esc(topicName(b.id)) + tag + '</td><td>' + b.n + '</td><td>' + b.pct + '%</td><td>' + b.best + '/10</td><td>' + fmtDay(b.last) + '</td></tr>';
+  }).join('') : '<tr><td class="meta">No math rounds finished yet.</td></tr>';
+  var recent = S.log.slice(-30).reverse();
+  $('pLog').innerHTML = recent.length ? '<tr><th>Day</th><th>Started</th><th>Finished</th><th>Activity</th><th>Score</th><th>Time</th></tr>' + recent.map(function (e) {
+    var fin = e.status === 'finished' ? fmtTime(e.end) : e.status === 'quit' ? '<span class="warn">Quit early</span>' : 'In progress';
+    var sc = e.total ? e.score + '/' + e.total : e.reviewed != null ? e.reviewed + ' cards' : '–';
+    return '<tr><td>' + fmtDay(e.start) + '</td><td>' + fmtTime(e.start) + '</td><td>' + fin + '</td><td>' + esc(e.label) + '</td><td>' + sc + '</td><td>' + minText(e.active) + '</td></tr>';
+  }).join('') : '<tr><td class="meta">Nothing yet. Activity shows up here as soon as she starts.</td></tr>';
+  $('syncUrl').value = S.sync.url || '';
+  $('syncStatus').textContent = S.sync.url ? 'Live tracking is on.' + (S.sync.last ? ' Last sent: ' + S.sync.last + '.' : '') + (S.sync.queue.length ? ' Waiting to send: ' + S.sync.queue.length + ' (needs internet).' : '') : 'Live tracking is off.';
+  $('unlockAll').checked = !!S.unlockAll;
+  $('pReport').classList.add('hidden');
+  go('parent');
+}
+function reportText() {
+  var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  var t = tally(d0.getTime()), w = tally(d0.getTime() - 6 * DAY), sk = skills();
+  var L = ['Study Buddy report for ' + (S.name || 'student') + ', ' + fmtDay(Date.now()),
+    'Today: ' + minText(t.ms) + ', finished ' + t.finished + ' of ' + t.started + ' activities started.',
+    'Last 7 days: ' + minText(w.ms) + ', finished ' + w.finished + ' of ' + w.started + '.' + (w.q ? ' First-try accuracy ' + Math.round(w.right / w.q * 100) + '%.' : ''),
+    'Level ' + level() + ' (' + title() + '), ' + totalStars() + ' stars, ' + streak() + '-day streak.'];
+  var weak = sk.filter(function (b) { return b.pct < 60; }).map(function (b) { return topicName(b.id) + ' (' + b.pct + '%)'; });
+  var strong = sk.filter(function (b) { return b.pct >= 85; }).map(function (b) { return topicName(b.id) + ' (' + b.pct + '%)'; });
+  if (weak.length) L.push('Needs practice: ' + weak.join(', ') + '.');
+  if (strong.length) L.push('Strong: ' + strong.join(', ') + '.');
+  L.push('', 'Recent activity:');
+  S.log.slice(-10).reverse().forEach(function (e) {
+    L.push(fmtDay(e.start) + ' ' + fmtTime(e.start) + ' → ' + (e.status === 'finished' ? fmtTime(e.end) : e.status === 'quit' ? 'quit early' : 'in progress') +
+      ' · ' + e.label + (e.total ? ' · ' + e.score + '/' + e.total : ''));
+  });
+  return L.join('\n');
+}
+function shareReport() {
+  var text = reportText();
+  if (navigator.share) { navigator.share({ title: 'Study Buddy report', text: text }).catch(function () {}); return; }
+  var ta = $('pReport'); ta.value = text; ta.classList.remove('hidden');
+}
+
 // ---------- home / menus ----------
 function refreshHome() {
   var n = streak();
   $('streak').textContent = '🔥 ' + n + ' day' + (n === 1 ? '' : 's');
-  $('pearlSays').textContent = pick(PEARL.hello);
+  $('pearlSays').textContent = say(PEARL.hello);
+  $('hello').textContent = 'Hey ' + (S.name || 'there') + '! What are we studying today?';
   $('hatHome').textContent = S.hat; updateHUD();
   var into = S.xp % XP_PER_LEVEL;
   $('lvlNum').textContent = level(); $('lvlTitle').textContent = title();
@@ -916,7 +1267,9 @@ function refreshEng() {
     return '<button class="tile eng small" onclick="startGram(\'' + k + '\')"><b>' + GRAMMAR[k].name + '</b><span>' + (b != null ? 'Best: ' + b + '/10' : 'Not tried yet') + '</span></button>';
   }).join('');
 }
-buildMathMenu(); refreshHome();
+if (/resetpin/.test(location.search)) { S.pin = ''; save(); } // forgot-PIN escape hatch
+closeOpen('quit'); buildMathMenu(); flushSync();
+if (!S.name) go('welcome'); else refreshHome();
 </script>
 </body>
 </html>
