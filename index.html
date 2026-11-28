@@ -96,18 +96,49 @@
   input[type=text] { font: inherit; padding: 12px; border-radius: 12px; border: 2px solid #d6d0c3; width: 100%; -webkit-user-select: text; user-select: text; }
   .big { font-size: 56px; font-weight: 800; margin: 6px 0; }
   .hidden { display: none !important; }
+  .coach { display: flex; align-items: center; gap: 16px; background: #fff8e8; border-left: 8px solid #9b4dca; }
+  .coach .face { font-size: 54px; line-height: 1; position: relative; padding-top: 18px; }
+  .coach .hat { position: absolute; top: -6px; left: 8px; font-size: 38px; }
+  .hud { display: flex; gap: 6px; }
+  .tile.story { width: 100%; min-height: 110px; background: #2d1b3d; color: #fff; border-left: 8px solid #f2b705; margin-top: 4px; }
+  .tile.story span { color: #e8d9f5; }
+  .tile.shop { border-left: 8px solid #9b4dca; }
+  .ep { display: flex; align-items: center; gap: 14px; width: 100%; margin-bottom: 10px; }
+  .ep .num { font-size: 26px; font-weight: 800; color: #9b4dca; min-width: 40px; text-align: center; }
+  .ep .txt { flex: 1; }
+  .ep .st { font-size: 22px; letter-spacing: 2px; }
+  .ep.locked { opacity: .45; }
+  .stars { font-size: 52px; letter-spacing: 6px; }
+  .combo { display: inline-block; background: #fff4d6; color: #8a5a00; border-radius: 999px; padding: 2px 10px; font-weight: 700; margin-left: 6px; font-size: 16px; }
+  .hatcard { text-align: center; }
+  .hatcard .em { font-size: 54px; display: block; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+  #confetti span { position: absolute; top: -40px; font-size: 26px; -webkit-animation: fall 1.4s ease-in forwards; animation: fall 1.4s ease-in forwards; }
+  @-webkit-keyframes fall { to { -webkit-transform: translateY(110vh) rotate(540deg); } }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
 </style>
 </head>
 <body>
 <header>
   <h1>📚 Study Buddy</h1>
-  <div class="pill" id="streak">🔥 0 days</div>
+  <div class="hud"><span class="pill" id="lvl">Lv 1</span><span class="pill" id="coins">🪙 0</span><span class="pill" id="streak">🔥 0 days</span></div>
 </header>
+<div id="confetti"></div>
 <main>
 
 <!-- HOME -->
 <section class="screen on" id="home">
-  <h2 id="hello">Hi! What are we studying?</h2>
+  <div class="card coach"><div class="face"><span class="hat" id="hatHome"></span>👩🏾‍🦱</div><div><b>Auntie Pearl says:</b><br><span id="pearlSays"></span></div></div>
+  <div class="card">
+    <div class="meta">Level <b id="lvlNum">1</b>: <b id="lvlTitle"></b></div>
+    <div class="bar" style="margin:8px 0 4px"><i id="xpBar" style="background:#9b4dca"></i></div>
+    <div class="meta" id="xpText"></div>
+  </div>
+  <button class="tile story" onclick="openStory()"><b>🎬 Story mode: The Big Family Reunion</b><span id="storySub">Play episodes, earn stars, unlock what happens next!</span></button>
+  <div class="grid" style="margin-top:14px">
+    <button class="tile small shop" onclick="openShop()"><b>👒 Auntie's hat closet</b><span>Spend your coins on hats for Auntie Pearl</span></button>
+  </div>
+  <h3>Free practice</h3>
   <div class="grid">
     <button class="tile math" onclick="go('mathMenu')"><b>➗ Math practice</b><span>Fractions, decimals, percents, integers, equations</span></button>
     <button class="tile eng" onclick="go('engMenu')"><b>✏️ English</b><span>Vocabulary cards and grammar quizzes</span></button>
@@ -115,6 +146,32 @@
   </div>
   <h3>Today</h3>
   <div class="card"><div id="todayStats" class="meta">No practice yet today.</div></div>
+</section>
+
+<!-- STORY MAP -->
+<section class="screen" id="story">
+  <button class="btn ghost back" onclick="go('home')">‹ Home</button>
+  <h2>🎬 The Big Family Reunion</h2>
+  <p class="meta">The whole family is coming to town and Auntie Pearl needs your help with everything! Get at least 6 out of 10 to earn a star and unlock the next episode.</p>
+  <div id="episodes"></div>
+</section>
+
+<!-- EPISODE INTRO -->
+<section class="screen" id="epIntro">
+  <button class="btn ghost back" onclick="openStory()">‹ Episodes</button>
+  <div class="card coach" style="align-items:flex-start">
+    <div class="face"><span class="hat" id="hatIntro"></span>👩🏾‍🦱</div>
+    <div><div class="meta" id="epNum"></div><h2 id="epTitle" style="margin:4px 0 8px"></h2><div id="epStory"></div></div>
+  </div>
+  <button class="btn" style="width:100%" id="epGo">Let's go! ▶</button>
+</section>
+
+<!-- HAT SHOP -->
+<section class="screen" id="shop">
+  <button class="btn ghost back" onclick="go('home')">‹ Home</button>
+  <h2>👒 Auntie's hat closet</h2>
+  <p class="meta">A real auntie never goes to church without a hat. Earn coins by getting answers right, then treat Auntie Pearl!</p>
+  <div class="grid" id="hats"></div>
 </section>
 
 <!-- MATH MENU -->
@@ -147,11 +204,14 @@
 <section class="screen" id="results">
   <div class="card" style="text-align:center">
     <div class="meta" id="rTitle">Round done!</div>
+    <div class="stars" id="rStars"></div>
     <div class="big" id="rScore">0/10</div>
     <div id="rMsg"></div>
+    <div class="meta" id="rLoot" style="margin-top:8px"></div>
     <div class="row">
-      <button class="btn ghost" id="rBack">Topics</button>
-      <button class="btn" id="rAgain">Play again</button>
+      <button class="btn ghost" id="rBack">Back</button>
+      <button class="btn ghost" id="rAgain">Play again</button>
+      <button class="btn hidden" id="rNext">Next episode ›</button>
     </div>
   </div>
 </section>
@@ -252,6 +312,21 @@ function streak() {
   return n;
 }
 
+// ---------- Auntie Pearl: an original coach character (family-comedy style) ----------
+var PEARL = {
+  hello: [
+    'Baby, go get your snack and sit down. We are studying today!',
+    'Ten minutes now saves a whole lot of drama later. Let\'s go!',
+    'Your brain is like my pound cake: it gets better with practice.',
+    'Phone down, focus up. Auntie believes in you!',
+    'In this family, we show up. So let\'s show up!'
+  ],
+  right: ['Now THAT\'S what I\'m talking about! 🙌', 'Look at you, smart as a whip! ⭐', 'Mm-hmm. I knew you had it in you. ✅',
+          'Somebody call the family, we got a genius! 🎉', 'Child, you didn\'t even break a sweat! 💅'],
+  hint: ['Hold on now, slow down, sugar.', 'Mm-mm, not quite, baby.', 'Close, but Auntie needs you to look again.'],
+  miss: ['That\'s alright, we learn from it.', 'No drama, just learning.', 'Don\'t you fret. Here\'s how it goes.']
+};
+
 // ---------- helpers ----------
 function $(id) { return document.getElementById(id); }
 function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
@@ -317,16 +392,21 @@ var MATH = [
   } },
   { id: 'pct', name: 'Percents', gen: function () {
     var p = pick([5, 10, 15, 20, 25, 30, 40, 50, 60, 75]), n = ri(2, 20) * 20, ans = p * n / 100;
-    var shop = Math.random() < 0.5;
-    var q = shop ? 'A $' + n + ' jacket is ' + p + '% off. How many dollars do you save?' : 'What is ' + p + '% of ' + n + '?';
+    var q = pick([
+      'Auntie Pearl found a $' + n + ' church hat on sale for ' + p + '% off. How many dollars did she save?',
+      'Cousin Dre spent $' + n + ' on the family reunion T-shirts. Auntie Pearl paid back ' + p + '% of it. How many dollars did she pay back?',
+      'At the cookout, ' + n + ' plates were served. ' + p + '% of them had extra mac and cheese. How many plates was that?',
+      'What is ' + p + '% of ' + n + '?'
+    ]);
     return { q: q, n: p * n, d: 100, fmt: 'Number answer', steps: ['Percent means "out of 100", so ' + p + '% = ' + p + '/100 = ' + (p / 100) + '.', 'Multiply: ' + (p / 100) + ' × ' + n + ' = ' + ans + '.'] };
   } },
   { id: 'ratio', name: 'Ratios & unit rates', gen: function () {
     var k = ri(2, 9), n = ri(3, 8), total = k * n, m = ri(2, 12);
-    var item = pick([['pencils', 'pencil'], ['tickets', 'ticket'], ['apples', 'apple'], ['notebooks', 'notebook']]);
-    if (Math.random() < 0.5) return { q: n + ' ' + item[0] + ' cost $' + total + '. How much does 1 ' + item[1] + ' cost?', n: k, d: 1, fmt: 'Number answer',
+    var item = pick([['sweet potato pies', 'sweet potato pie'], ['movie tickets', 'movie ticket'], ['peach cobblers', 'peach cobbler'], ['reunion T-shirts', 'reunion T-shirt'], ['bags of ice', 'bag of ice']]);
+    var who = pick(['Auntie Pearl', 'Grandma Lou', 'Uncle Ray', 'Cousin Dre']);
+    if (Math.random() < 0.5) return { q: who + ' paid $' + total + ' for ' + n + ' ' + item[0] + '. How much did 1 ' + item[1] + ' cost?', n: k, d: 1, fmt: 'Number answer',
       steps: ['Unit rate = total ÷ number of items.', total + ' ÷ ' + n + ' = ' + k + ', so $' + k + ' each.'] };
-    return { q: n + ' ' + item[0] + ' cost $' + total + '. How much do ' + m + ' ' + item[0] + ' cost?', n: k * m, d: 1, fmt: 'Number answer',
+    return { q: who + ' paid $' + total + ' for ' + n + ' ' + item[0] + '. How much would ' + m + ' ' + item[0] + ' cost?', n: k * m, d: 1, fmt: 'Number answer',
       steps: ['First find the cost of 1: ' + total + ' ÷ ' + n + ' = $' + k + '.', 'Then multiply: ' + k + ' × ' + m + ' = $' + k * m + '.'] };
   } },
   { id: 'int', name: 'Negative numbers', gen: function () {
@@ -355,9 +435,10 @@ var MATH = [
 MATH.push({ id: 'mix', name: '🎲 Mix of everything', gen: function () { return pick(MATH.slice(0, MATH.length - 1)).gen(); } });
 
 var M = null; // current math round
-function startMath(id) {
+function startMath(id, ep) {
   var topic = MATH.filter(function (t) { return t.id === id; })[0];
-  M = { topic: topic, i: 0, score: 0, cur: null, input: '', tries: 0 };
+  M = { topic: topic, i: 0, score: 0, cur: null, input: '', tries: 0, ep: ep };
+  GAME.combo = 0;
   go('mathQuiz'); mathShow();
 }
 function mathShow() {
@@ -391,16 +472,17 @@ function mathCheck() {
     var note = '';
     var p = parseNum(M.input), s = simp(p[0], p[1]);
     if (c.d !== 100 && (Math.abs(p[0]) !== Math.abs(s[0]) && M.input.indexOf('.') < 0)) note = ' Tip: you can simplify that to <b>' + mixed(c.n, c.d) + '</b>.';
-    fb.className = 'fb ok'; fb.innerHTML = pick(['Correct! 🎉', 'Nice work! ⭐', 'You got it! ✅', 'Exactly right! 🙌']) + note;
+    fb.className = 'fb ok'; fb.innerHTML = pick(PEARL.right) + award(M.tries === 1) + note;
     $('mPad').classList.add('hidden'); $('mAfter').classList.remove('hidden');
   } else {
     fb.className = 'fb no';
     if (M.tries === 1) {
-      fb.innerHTML = 'Not quite. Here\'s a hint: ' + esc(c.steps[0]);
+      GAME.combo = 0;
+      fb.innerHTML = pick(PEARL.hint) + ' Hint: ' + esc(c.steps[0]);
       M.input = ''; drawInput();
     } else {
       logAnswer(false);
-      fb.innerHTML = 'The answer is <b>' + (c.d === 100 && c.fmt.indexOf('Decimal') === 0 ? c.n / 100 : mixed(c.n, c.d)) + '</b>. Here\'s how:<ol class="steps">' +
+      fb.innerHTML = pick(PEARL.miss) + ' The answer is <b>' + (c.d === 100 && c.fmt.indexOf('Decimal') === 0 ? c.n / 100 : mixed(c.n, c.d)) + '</b>. Here\'s how:<ol class="steps">' +
         c.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
       $('mPad').classList.add('hidden'); $('mAfter').classList.remove('hidden');
     }
@@ -409,6 +491,7 @@ function mathCheck() {
 function mathNext() {
   M.i++;
   if (M.i < 10) return mathShow();
+  if (M.ep != null) return finishEpisode(M.ep, M.score, 10);
   var id = M.topic.id, prev = S.best[id] || 0;
   if (M.score > prev) { S.best[id] = M.score; save(); }
   showResults(M.score, 10, M.score > prev && prev > 0, function () { go('mathMenu'); buildMathMenu(); }, function () { startMath(id); });
@@ -417,8 +500,9 @@ function showResults(score, total, newBest, back, again) {
   $('rScore').textContent = score + '/' + total;
   var pct = score / total;
   $('rMsg').textContent = (newBest ? 'New personal best! ' : '') +
-    (pct === 1 ? 'Perfect round! 🏆' : pct >= 0.8 ? 'Great job! 🌟' : pct >= 0.5 ? 'Good effort, practice makes progress! 💪' : 'Keep going. Every round makes you stronger! 🌱');
+    (pct === 1 ? 'Perfect! Auntie Pearl is putting this one on the fridge! 🏆' : pct >= 0.8 ? 'Mm-hmm! That\'s my smart girl. 🌟' : pct >= 0.5 ? 'Not bad, baby. One more round and you\'ll have it. 💪' : 'We don\'t quit in this family. Let\'s go again! 🌱');
   $('rBack').onclick = back; $('rAgain').onclick = again;
+  $('rStars').textContent = ''; $('rLoot').textContent = ''; $('rNext').classList.add('hidden');
   go('results');
 }
 function buildMathMenu() {
@@ -561,9 +645,18 @@ var GRAMMAR = {
 
 // ---------- grammar quiz ----------
 var G = null;
-function startGram(id) {
-  var set = GRAMMAR[id];
-  G = { id: id, set: set, qs: shuffle(set.qs).slice(0, 10), i: 0, score: 0 };
+// A vocab "game" set: read the meaning, pick the word.
+function vocabSet(deck) {
+  var all = DECKS[deck];
+  return { name: deck === 'vocab' ? 'Word power' : 'Reading & writing terms', qs: all.map(function (c) {
+    var wrong = shuffle(all.filter(function (o) { return o[0] !== c[0]; })).slice(0, 3).map(function (o) { return o[0]; });
+    return ['Which word means: <i>"' + esc(c[1]) + '"</i>?', [c[0]].concat(wrong), 0, '"' + c[0] + '" means ' + c[1] + '.'];
+  }) };
+}
+function startGram(id, ep) {
+  var set = id.indexOf('vocab:') === 0 ? vocabSet(id.slice(6)) : GRAMMAR[id];
+  G = { id: id, set: set, qs: shuffle(set.qs).slice(0, 10), i: 0, score: 0, ep: ep };
+  GAME.combo = 0;
   go('gramQuiz'); gramShow();
 }
 function gramShow() {
@@ -579,19 +672,20 @@ function gramPick(i) {
   if (!$('gAfter').classList.contains('hidden')) return;
   var q = G.qs[G.i], ok = i === q[2];
   if (ok) G.score++;
-  logAnswer(ok);
+  var loot = ok ? award(true) : (GAME.combo = 0, logAnswer(false), '');
   var bs = $('gChoices').querySelectorAll('button');
   for (var k = 0; k < bs.length; k++) {
     var bi = +bs[k].getAttribute('data-i');
     if (bi === q[2]) bs[k].className = 'right'; else if (bi === i) bs[k].className = 'wrong';
   }
   $('gFb').className = 'fb ' + (ok ? 'ok' : 'no');
-  $('gFb').textContent = (ok ? 'Correct! ' : 'Not quite. ') + q[3];
+  $('gFb').innerHTML = esc(ok ? pick(PEARL.right) : pick(PEARL.miss)) + loot + ' ' + esc(q[3]);
   $('gAfter').classList.remove('hidden');
 }
 function gramNext() {
   G.i++;
   if (G.i < G.qs.length) return gramShow();
+  if (G.ep != null) return finishEpisode(G.ep, G.score, G.qs.length);
   var key = 'g_' + G.id, prev = S.best[key] || 0, id = G.id;
   if (G.score > prev) { S.best[key] = G.score; save(); }
   showResults(G.score, G.qs.length, G.score > prev && prev > 0, function () { go('engMenu'); }, function () { startGram(id); });
@@ -640,6 +734,7 @@ function flip() {
 function rate(r) {
   var c = C.queue.shift(), s = S.cards[c.id] || { ivl: 0, ease: 2.5, reps: 0 };
   logAnswer(r >= 3);
+  if (r >= 3) { S.xp += 5; updateHUD(); }
   if (r === 1) { s.ivl = 0; s.ease = Math.max(1.3, s.ease - 0.2); s.reps = 0; C.queue.splice(Math.min(3, C.queue.length), 0, c); }
   else {
     if (r === 2) { s.ivl = Math.max(1, Math.round(s.ivl * 1.2)); s.ease = Math.max(1.3, s.ease - 0.15); }
@@ -680,10 +775,133 @@ function clearMine() {
   S.mine = []; save(); openMine();
 }
 
+// ---------- game layer: XP, levels, combos, coins, stars, hats ----------
+S.xp = S.xp || 0; S.coins = S.coins || 0; S.stars = S.stars || {}; S.hats = S.hats || []; S.hat = S.hat || '';
+var GAME = { combo: 0 };
+var XP_PER_LEVEL = 150;
+var TITLES = ['Little Cousin', 'Big Cousin', 'Honor Roll Cousin', 'Auntie\'s Helper', 'Family Scholar', 'Reunion MVP',
+  'Grill Master of Knowledge', 'Head of the Family', 'Family Legend'];
+function level() { return Math.floor(S.xp / XP_PER_LEVEL) + 1; }
+function title() { return TITLES[Math.min(level() - 1, TITLES.length - 1)]; }
+// Called on every answered question. firstTry = full reward; a fix after a hint still earns a little.
+function award(firstTry) {
+  var before = level(), gain, txt;
+  logAnswer(firstTry);
+  if (firstTry) {
+    GAME.combo++;
+    gain = 10 + (GAME.combo >= 3 ? 5 : 0); S.coins += GAME.combo >= 5 ? 2 : 1;
+    if (GAME.combo >= 3) confetti(GAME.combo >= 5 ? 24 : 12);
+  } else { gain = 3; }
+  S.xp += gain; save(); updateHUD();
+  txt = ' <span class="combo">+' + gain + ' XP' + (GAME.combo >= 3 ? ' · 🔥 x' + GAME.combo + ' combo!' : '') + '</span>';
+  if (level() > before) { txt += '<br><b>⬆️ LEVEL UP! You\'re now a ' + title() + '!</b>'; confetti(40); }
+  return txt;
+}
+function updateHUD() {
+  $('lvl').textContent = 'Lv ' + level(); $('coins').textContent = '🪙 ' + S.coins;
+}
+function confetti(n) {
+  var box = $('confetti');
+  n = Math.min(n, 40 - box.childNodes.length); // keep it light on an older iPad
+  var bits = ['🎉', '⭐', '✨', '💜', '🪙', '🥧'];
+  for (var i = 0; i < n; i++) {
+    var s = document.createElement('span');
+    s.textContent = pick(bits); s.style.left = ri(0, 95) + '%';
+    s.style.webkitAnimationDelay = s.style.animationDelay = (Math.random() * 0.4) + 's';
+    box.appendChild(s);
+    setTimeout((function (el) { return function () { if (el.parentNode) el.parentNode.removeChild(el); }; })(s), 2000);
+  }
+}
+
+// Story mode: each episode is a 10-question round on one skill.
+var EPISODES = [
+  { t: 'Auntie Pearl\'s Grocery Run', k: 'math', id: 'dec', s: 'The family reunion is in two weeks and Auntie Pearl just pulled into the grocery store with a list as long as her arm. She needs somebody who can add up prices before the cashier does. That\'s you, baby!' },
+  { t: 'Who Said What at Sunday Dinner', k: 'gram', id: 'homo', s: 'Cousin Tasha wrote the dinner invitations and, Lord, she mixed up "their," "there," and "they\'re" on every single one. Fix them before Grandma Lou sees!' },
+  { t: 'Splitting the Sweet Potato Pie', k: 'math', id: 'fracAdd', s: 'Everybody wants a piece of Grandma Lou\'s sweet potato pie, and everybody swears they got the smaller slice. Add up the fractions and settle it once and for all.' },
+  { t: 'Cousin Dre\'s Big Words', k: 'gram', id: 'vocab:vocab', s: 'Cousin Dre came back from college using big words at the dinner table, trying to sound fancy. Show him you know them too!' },
+  { t: 'The Reunion T-Shirt Sale', k: 'math', id: 'pct', s: 'Uncle Ray ordered 200 reunion T-shirts with his face on them. Nobody asked him to. Now they\'re on sale, and we need your percent skills to figure out the discounts.' },
+  { t: 'Grandma Lou\'s Recipe Doubles', k: 'math', id: 'fracMul', s: 'Grandma Lou\'s famous mac and cheese feeds 8, but 40 people are coming. Multiply those fractions so nobody goes home hungry. In this family, that\'s a crime.' },
+  { t: 'The Great Parts-of-Speech Argument', k: 'gram', id: 'pos', s: 'Two cousins are arguing so loud the neighbors can hear. One says "quickly" is an adjective, one says it\'s an adverb. Auntie Pearl needs a judge!' },
+  { t: 'Uncle Ray Owes Everybody Money', k: 'math', id: 'int', s: 'Uncle Ray borrowed $20 here, $15 there... and now he\'s in the negative with half the family. Use negative numbers to sort out who owes who.' },
+  { t: 'The Family Talent Show Script', k: 'gram', id: 'fig', s: 'The kids are putting on a play at the reunion, and the script is FULL of similes and metaphors. Help the cast know which is which before showtime!' },
+  { t: 'Who Ate the Last Plate?', k: 'math', id: 'eq', s: 'Somebody ate the last plate of fried chicken, and NOBODY is confessing. Solve for x to crack the case, detective.' },
+  { t: 'Reading the Family Letter', k: 'gram', id: 'vocab:lit', s: 'Great-Grandma left a letter to be read at the reunion, and it\'s full of story words like theme, mood, and foreshadowing. Get ready to explain it to everybody.' },
+  { t: 'Seating Chart Chaos', k: 'math', id: 'ops', s: 'Auntie Pearl is making the seating chart, and if you don\'t do the math in the right order, the two aunties who aren\'t speaking will end up side by side. Order of operations, baby!' },
+  { t: 'Cookout Shopping on a Budget', k: 'math', id: 'ratio', s: 'The cookout money is tight. Figure out unit prices so Auntie Pearl gets the best deal, and still has enough left over for her new church hat.' },
+  { t: 'Writing the Reunion Program', k: 'gram', id: 'punct', s: 'The reunion program goes to the printer tonight, and it\'s full of run-ons and missing commas. Fix it up so the family looks good!' },
+  { t: 'The Grand Finale', k: 'math', id: 'mix', s: 'It\'s reunion day! Everything you learned comes together now. The whole family is watching... no pressure, sugar. 😉' }
+];
+function starsFor(score, total) { var p = score / total; return p === 1 ? 3 : p >= 0.8 ? 2 : p >= 0.6 ? 1 : 0; }
+function starStr(n) { return new Array(n + 1).join('⭐') + new Array(4 - n).join('☆'); }
+function unlocked(i) { return i === 0 || (S.stars[i - 1] || 0) >= 1; }
+function openStory() {
+  $('episodes').innerHTML = EPISODES.map(function (e, i) {
+    var open = unlocked(i), st = S.stars[i] || 0;
+    return '<button class="tile small ep' + (open ? '' : ' locked') + '" onclick="' + (open ? 'startEpisode(' + i + ')' : '') + '">' +
+      '<span class="num">' + (open ? i + 1 : '🔒') + '</span><span class="txt"><b>' + esc(e.t) + '</b><span>' + (e.k === 'math' ? 'Math' : 'English') + '</span></span>' +
+      '<span class="st">' + (open ? starStr(st) : '') + '</span></button>';
+  }).join('');
+  go('story');
+}
+function startEpisode(i) {
+  var e = EPISODES[i];
+  $('epNum').textContent = 'Episode ' + (i + 1) + ' of ' + EPISODES.length;
+  $('epTitle').textContent = e.t; $('epStory').textContent = e.s;
+  $('hatIntro').textContent = S.hat;
+  $('epGo').onclick = function () { if (e.k === 'math') startMath(e.id, i); else startGram(e.id, i); };
+  go('epIntro');
+}
+function finishEpisode(i, score, total) {
+  var st = starsFor(score, total), prev = S.stars[i] || 0, loot = [];
+  if (st > prev) {
+    var bonus = (st - prev) * 5; S.coins += bonus; S.stars[i] = st; loot.push('+' + bonus + ' 🪙 star bonus');
+    if (prev === 0 && i + 1 < EPISODES.length) loot.push('🔓 Episode ' + (i + 2) + ' unlocked!');
+    if (prev === 0 && i + 1 === EPISODES.length) loot.push('🏆 You finished the whole story! The family is SO proud.');
+  }
+  save(); updateHUD();
+  showResults(score, total, false, openStory, function () { startEpisode(i); });
+  $('rTitle').textContent = 'Episode ' + (i + 1) + ': ' + EPISODES[i].t;
+  $('rStars').textContent = starStr(st);
+  if (st === 0) $('rMsg').textContent = 'Auntie Pearl says: "Mm-mm, we need 6 or more to keep the story going. Run it back, baby!"';
+  $('rLoot').textContent = loot.join(' · ');
+  if (st > 0) confetti(st * 15);
+  if (i + 1 < EPISODES.length && unlocked(i + 1)) {
+    $('rNext').classList.remove('hidden'); $('rNext').onclick = function () { startEpisode(i + 1); };
+  }
+}
+
+var HATS = [
+  { e: '👒', n: 'Sunday Best Sun Hat', p: 15 }, { e: '🧢', n: 'Cookout Cap', p: 25 }, { e: '🎓', n: 'Graduation Cap', p: 40 },
+  { e: '🎩', n: 'Fancy Top Hat', p: 60 }, { e: '🎀', n: 'Big Church Bow', p: 80 }, { e: '👑', n: 'Queen of the Reunion Crown', p: 150 }
+];
+function openShop() {
+  $('hats').innerHTML = HATS.map(function (h, i) {
+    var own = S.hats.indexOf(h.e) >= 0, on = S.hat === h.e;
+    var act = on ? 'Wearing it ✓' : own ? 'Put it on' : (S.coins >= h.p ? 'Buy for 🪙 ' + h.p : 'Need 🪙 ' + h.p);
+    return '<button class="tile small hatcard shop" onclick="hat(' + i + ')"><span class="em">' + h.e + '</span><b>' + h.n + '</b><span>' + act + '</span></button>';
+  }).join('');
+  go('shop');
+}
+function hat(i) {
+  var h = HATS[i];
+  if (S.hats.indexOf(h.e) >= 0) S.hat = S.hat === h.e ? '' : h.e;
+  else if (S.coins >= h.p) { S.coins -= h.p; S.hats.push(h.e); S.hat = h.e; confetti(20); }
+  else return;
+  save(); updateHUD(); openShop();
+}
+
 // ---------- home / menus ----------
 function refreshHome() {
   var n = streak();
   $('streak').textContent = '🔥 ' + n + ' day' + (n === 1 ? '' : 's');
+  $('pearlSays').textContent = pick(PEARL.hello);
+  $('hatHome').textContent = S.hat; updateHUD();
+  var into = S.xp % XP_PER_LEVEL;
+  $('lvlNum').textContent = level(); $('lvlTitle').textContent = title();
+  $('xpBar').style.width = (into / XP_PER_LEVEL * 100) + '%';
+  $('xpText').textContent = (XP_PER_LEVEL - into) + ' XP to the next level';
+  var got = 0; for (var k in S.stars) got += S.stars[k];
+  $('storySub').textContent = got ? '⭐ ' + got + ' of ' + EPISODES.length * 3 + ' stars earned. Keep the story going!' : 'Play episodes, earn stars, unlock what happens next!';
   var d = S.days[today()];
   $('todayStats').innerHTML = d ? 'Today you answered <b>' + d.q + '</b> questions and got <b>' + d.right + '</b> right. Keep it up!' : 'No practice yet today. Even 10 minutes counts!';
   $('mineSub').textContent = S.mine.length ? S.mine.length + ' cards' : 'Make cards from class notes';

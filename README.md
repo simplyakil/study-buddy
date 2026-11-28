@@ -5,6 +5,10 @@ iPad Air 2 (iPadOS 15.8). One self-contained `index.html`, no build step, no acc
 Progress is saved only in the browser's local storage on the device.
 
 ## What's in it
+- **Story mode – "The Big Family Reunion"** – 15 episodes in a warm family-comedy style, hosted by an
+  original auntie character (Auntie Pearl). Each episode is a 10-question round; 6+ earns a star
+  and unlocks the next episode. XP, levels with family titles, combo streaks, coins, and a hat shop.
+  All characters are original. Do not add real people's names or copyrighted characters.
 - **Math practice** – 10-question rounds: fractions (+ − × ÷), decimals, percents, ratios/unit
   rates, negative numbers, solving for x, order of operations, and a mix. On-screen keypad,
   hint after the first miss, worked steps after the second.
@@ -20,5 +24,7 @@ Keep code to what Safari 15 supports: no `:has()`, `dvh`, `Array.prototype.at`, 
 or top-level `await`. Avoid global function names that collide with `window` properties (e.g. `top`).
 
 ## Status
+- 2026-11-28 – Game layer and family-comedy theme added. Playtested episode flow, stars, unlocks,
+  level-up and coins in a desktop browser at iPad size. **Owed:** a check on the real iPad Air 2.
 - 2026-11-28 – First version. Math generators checked by script (24k questions); UI clicked through
   at iPad size in a desktop browser. **Owed:** a check on the real iPad Air 2 / Safari 15.
