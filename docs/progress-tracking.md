@@ -49,6 +49,10 @@ when the sheet changes.
 6. Optional: to get alerts, open the sheet and go to **Tools → Notification settings → Edit
    notifications**. Choose "Any changes are made" and "Notify me right away" (or a daily digest).
 
+Shortcut for step 5: open `https://simplyakil.github.io/study-buddy/?sync=<your /exec link, URL-encoded>`
+on the iPad. The link is only filled in, never turned on automatically. You still confirm it on the
+PIN-protected Grown-ups page by tapping **Save & send a test row**.
+
 Notes:
 - If the iPad is offline, rows wait on the iPad and are sent the next time it has internet.
 - The link is stored only on her iPad. Anyone who had the link could add rows to your sheet, so

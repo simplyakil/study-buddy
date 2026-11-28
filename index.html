@@ -1133,7 +1133,7 @@ window.addEventListener('online', flushSync);
 function saveSync() {
   var u = $('syncUrl').value.trim();
   if (u && !/^https:\/\/script\.google\.com\//.test(u)) { $('syncStatus').textContent = 'That should be a link that starts with https://script.google.com/'; return; }
-  S.sync.url = u; save();
+  S.sync.url = u; S.pendingSync = ''; save();
   if (u) { sendEvent('test', { label: 'Connection test from the iPad' }); $('syncStatus').textContent = 'Saved. A test row was sent. Check your sheet in a few seconds.'; }
   else $('syncStatus').textContent = 'Live tracking is off.';
 }
@@ -1211,6 +1211,10 @@ function openParent() {
     return '<tr><td>' + fmtDay(e.start) + '</td><td>' + fmtTime(e.start) + '</td><td>' + fin + '</td><td>' + esc(e.label) + '</td><td>' + sc + '</td><td>' + minText(e.active) + '</td></tr>';
   }).join('') : '<tr><td class="meta">Nothing yet. Activity shows up here as soon as she starts.</td></tr>';
   $('syncUrl').value = S.sync.url || '';
+  if (S.pendingSync && S.pendingSync !== S.sync.url) {
+    $('syncUrl').value = S.pendingSync;
+    setTimeout(function () { $('syncStatus').textContent = '👉 Your setup link filled this in. Tap "Save & send a test row" to turn on live tracking.'; $('syncUrl').scrollIntoView(); }, 0);
+  }
   $('syncStatus').textContent = S.sync.url ? 'Live tracking is on.' + (S.sync.last ? ' Last sent: ' + S.sync.last + '.' : '') + (S.sync.queue.length ? ' Waiting to send: ' + S.sync.queue.length + ' (needs internet).' : '') : 'Live tracking is off.';
   $('unlockAll').checked = !!S.unlockAll;
   $('pReport').classList.add('hidden');
@@ -1268,6 +1272,15 @@ function refreshEng() {
   }).join('');
 }
 if (/resetpin/.test(location.search)) { S.pin = ''; save(); } // forgot-PIN escape hatch
+// Setup link: ?sync=<Apps Script URL>. Only stored as "pending"; a grown-up confirms it behind the PIN.
+(function () {
+  var m = location.search.match(/[?&]sync=([^&]+)/);
+  if (m) {
+    var u = decodeURIComponent(m[1]);
+    if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) { S.pendingSync = u; save(); }
+    if (history.replaceState) history.replaceState(null, '', location.pathname);
+  }
+})();
 closeOpen('quit'); buildMathMenu(); flushSync();
 if (!S.name) go('welcome'); else refreshHome();
 </script>
