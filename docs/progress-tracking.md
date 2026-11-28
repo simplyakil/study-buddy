@@ -46,8 +46,10 @@ when the sheet changes.
 4. Copy the **Web app URL**. It ends in `/exec`.
 5. On her iPad, open Study Buddy → **👤 Grown-ups** → **Settings**, paste the link, and tap
    **Save & send a test row**. A "test" row should appear in the sheet within a few seconds.
-6. Optional: to get alerts, open the sheet and go to **Tools → Notification settings → Edit
-   notifications**. Choose "Any changes are made" and "Notify me right away" (or a daily digest).
+6. Email alerts: Google Sheets' own change notifications don't fire for rows the script writes as
+   you, so the live setup's script also calls `MailApp.sendEmail` to your own address on every
+   started, finished, or quit event. That needs a second approval ("send email as you"): in the
+   editor, run any function once, or redeploy a new version and approve when Google asks.
 
 Shortcut for step 5: open `https://simplyakil.github.io/study-buddy/?sync=<your /exec link, URL-encoded>`
 on the iPad. The link is only filled in, never turned on automatically. You still confirm it on the

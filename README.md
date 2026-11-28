@@ -34,6 +34,9 @@ Keep code to what Safari 15 supports: no `:has()`, `dvh`, `Array.prototype.at`, 
 or top-level `await`. Avoid global function names that collide with `window` properties (e.g. `top`).
 
 ## Status
+- 2026-11-28 – Live Google Sheet tracking set up for the family (sheet + Apps Script web app,
+  email on each start, finish, or quit). Verified end to end from the app in a desktop browser:
+  rows landed and the test email arrived. **Owed:** first real session on the iPad Air 2.
 - 2026-11-28 – Season 2 + 11 harder math topics, name personalization (stored on device only),
   activity log, PIN-protected grown-up progress view, share report, optional Google Sheet sync.
   84k generated questions checked by script; flows clicked through at iPad size in a desktop
