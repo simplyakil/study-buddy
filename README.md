@@ -12,7 +12,7 @@ Progress is saved only in the browser's local storage on the device.
 - **Season 2 – "The Family Road Trip"** – 12 harder math episodes (grades 7–8): mixed numbers,
   exponents, proportions, tax/tips/sales, percent change, area/perimeter, circles, mean/median/range,
   distributive property, two-step equations with negatives, speed/distance/time. Unlocks after
-  Season 1, or once there are 10 Season 1 stars, or by a grown-up setting.
+  Season 1 or at 10 Season 1 stars. Since 2026-11-28 all episodes are unlocked by default; Grown-ups can lock them again.
 - **Math practice** – 10-question rounds: fractions (+ − × ÷), decimals, percents, ratios/unit
   rates, negative numbers, solving for x, order of operations, and a mix. On-screen keypad,
   hint after the first miss, worked steps after the second.
