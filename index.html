@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Study Buddy">
+<title>Study Buddy</title>
+<style>
+  /* Kept to features Safari 15 (iPad Air 2, iPadOS 15.8) supports. */
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    background: #f4f1ea; color: #23262f; font-size: 20px; line-height: 1.4;
+    -webkit-user-select: none; user-select: none;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 22px; background: #fff; border-bottom: 1px solid #e3ded3;
+    position: sticky; top: 0; z-index: 5;
+  }
+  header h1 { font-size: 24px; margin: 0; }
+  .pill { background: #fff4d6; border-radius: 999px; padding: 6px 14px; font-size: 17px; font-weight: 600; }
+  main { max-width: 900px; margin: 0 auto; padding: 22px; }
+  .screen { display: none; }
+  .screen.on { display: block; }
+  h2 { font-size: 28px; margin: 6px 0 16px; }
+  h3 { font-size: 21px; margin: 20px 0 10px; color: #5b5f6b; }
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; }
+  .tile {
+    flex: 1 1 260px; min-height: 120px; border: 0; border-radius: 18px; padding: 18px 20px;
+    background: #fff; box-shadow: 0 2px 0 #e3ded3; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  }
+  .tile:active { transform: translateY(2px); box-shadow: none; }
+  .tile b { display: block; font-size: 23px; margin-bottom: 4px; }
+  .tile span { color: #5b5f6b; font-size: 17px; }
+  .tile.math { border-left: 8px solid #3a7bd5; }
+  .tile.eng { border-left: 8px solid #d5663a; }
+  .tile.mine { border-left: 8px solid #3aa76d; }
+  .tile.small { min-height: 0; flex: 1 1 200px; padding: 14px 16px; }
+  .btn {
+    border: 0; border-radius: 14px; padding: 14px 22px; font: inherit; font-weight: 600;
+    background: #23262f; color: #fff; cursor: pointer; min-height: 56px;
+  }
+  .btn.ghost { background: #fff; color: #23262f; box-shadow: inset 0 0 0 2px #d6d0c3; }
+  .btn:active { opacity: .8; }
+  .back { margin-bottom: 8px; }
+  .card {
+    background: #fff; border-radius: 20px; padding: 28px; box-shadow: 0 2px 0 #e3ded3; margin-bottom: 16px;
+  }
+  .q { font-size: 30px; font-weight: 600; margin: 4px 0 18px; }
+  .meta { color: #5b5f6b; font-size: 17px; }
+  .answerbox {
+    font-size: 34px; min-height: 64px; padding: 8px 16px; border-radius: 12px; background: #f4f1ea;
+    border: 2px solid #d6d0c3; display: flex; align-items: center; letter-spacing: 1px;
+  }
+  .answerbox.empty { color: #a6a294; font-size: 22px; }
+  .pad { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .pad button {
+    flex: 1 1 18%; min-height: 64px; border: 0; border-radius: 14px; background: #fff;
+    box-shadow: inset 0 0 0 2px #d6d0c3; font: inherit; font-size: 28px; font-weight: 600; color: #23262f;
+  }
+  .pad button.wide { flex: 1 1 38%; }
+  .pad button.go { background: #3aa76d; color: #fff; box-shadow: none; }
+  .pad button:active { background: #eee; }
+  .pad button.go:active { background: #2f8a59; }
+  .fb { border-radius: 14px; padding: 14px 18px; margin-top: 14px; font-size: 19px; display: none; }
+  .fb.ok { display: block; background: #e2f5ea; color: #1d6b42; }
+  .fb.no { display: block; background: #fde8e1; color: #8a3418; }
+  .steps { margin: 8px 0 0; padding-left: 22px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  .row .btn { flex: 1 1 140px; }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choices button {
+    text-align: left; border: 0; border-radius: 14px; padding: 16px 18px; font: inherit; background: #f4f1ea;
+    box-shadow: inset 0 0 0 2px #d6d0c3; color: #23262f; min-height: 58px;
+  }
+  .choices button.right { background: #e2f5ea; box-shadow: inset 0 0 0 2px #3aa76d; }
+  .choices button.wrong { background: #fde8e1; box-shadow: inset 0 0 0 2px #d5663a; }
+  .flash { min-height: 260px; display: flex; flex-direction: column; justify-content: center; text-align: center; cursor: pointer; }
+  .flash .term { font-size: 36px; font-weight: 700; }
+  .flash .def { font-size: 23px; margin-top: 18px; color: #3a3e4a; }
+  .flash .tap { color: #a6a294; font-size: 16px; margin-top: 18px; }
+  .rate { display: flex; gap: 10px; }
+  .rate button { flex: 1; min-height: 64px; border: 0; border-radius: 14px; font: inherit; font-weight: 700; color: #fff; }
+  .rate .r1 { background: #d5663a; } .rate .r2 { background: #c99a1e; } .rate .r3 { background: #3aa76d; } .rate .r4 { background: #3a7bd5; }
+  .rate small { display: block; font-weight: 400; font-size: 14px; opacity: .9; }
+  .bar { height: 10px; background: #e3ded3; border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+  .bar i { display: block; height: 100%; background: #3a7bd5; width: 0; }
+  textarea {
+    width: 100%; min-height: 220px; font: inherit; font-size: 18px; padding: 14px; border-radius: 12px;
+    border: 2px solid #d6d0c3; -webkit-user-select: text; user-select: text;
+  }
+  input[type=text] { font: inherit; padding: 12px; border-radius: 12px; border: 2px solid #d6d0c3; width: 100%; -webkit-user-select: text; user-select: text; }
+  .big { font-size: 56px; font-weight: 800; margin: 6px 0; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Study Buddy</h1>
+  <div class="pill" id="streak">🔥 0 days</div>
+</header>
+<main>
+
+<!-- HOME -->
+<section class="screen on" id="home">
+  <h2 id="hello">Hi! What are we studying?</h2>
+  <div class="grid">
+    <button class="tile math" onclick="go('mathMenu')"><b>➗ Math practice</b><span>Fractions, decimals, percents, integers, equations</span></button>
+    <button class="tile eng" onclick="go('engMenu')"><b>✏️ English</b><span>Vocabulary cards and grammar quizzes</span></button>
+    <button class="tile mine" onclick="openMine()"><b>🗂️ My cards</b><span id="mineSub">Make cards from class notes</span></button>
+  </div>
+  <h3>Today</h3>
+  <div class="card"><div id="todayStats" class="meta">No practice yet today.</div></div>
+</section>
+
+<!-- MATH MENU -->
+<section class="screen" id="mathMenu">
+  <button class="btn ghost back" onclick="go('home')">‹ Home</button>
+  <h2>Math practice</h2>
+  <p class="meta">10 questions per round. Tap a topic, or try a mix.</p>
+  <div class="grid" id="mathTopics"></div>
+</section>
+
+<!-- MATH QUIZ -->
+<section class="screen" id="mathQuiz">
+  <button class="btn ghost back" onclick="go('mathMenu')">‹ Topics</button>
+  <div class="card">
+    <div class="bar"><i id="mBar"></i></div>
+    <div class="meta" id="mMeta"></div>
+    <div class="q" id="mQ"></div>
+    <div class="answerbox empty" id="mAns">Type your answer</div>
+    <div class="meta" id="mFormat" style="margin-top:6px"></div>
+    <div class="pad" id="mPad"></div>
+    <div class="fb" id="mFb"></div>
+    <div class="row hidden" id="mAfter">
+      
+      <button class="btn" onclick="mathNext()">Next ›</button>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="screen" id="results">
+  <div class="card" style="text-align:center">
+    <div class="meta" id="rTitle">Round done!</div>
+    <div class="big" id="rScore">0/10</div>
+    <div id="rMsg"></div>
+    <div class="row">
+      <button class="btn ghost" id="rBack">Topics</button>
+      <button class="btn" id="rAgain">Play again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ENGLISH MENU -->
+<section class="screen" id="engMenu">
+  <button class="btn ghost back" onclick="go('home')">‹ Home</button>
+  <h2>English</h2>
+  <h3>Vocabulary flashcards</h3>
+  <div class="grid">
+    <button class="tile eng small" onclick="startDeck('vocab')"><b>Word power</b><span id="vocabSub"></span></button>
+    <button class="tile eng small" onclick="startDeck('lit')"><b>Reading &amp; writing terms</b><span id="litSub"></span></button>
+  </div>
+  <h3>Grammar quizzes</h3>
+  <div class="grid" id="gramTopics"></div>
+</section>
+
+<!-- GRAMMAR QUIZ -->
+<section class="screen" id="gramQuiz">
+  <button class="btn ghost back" onclick="go('engMenu')">‹ English</button>
+  <div class="card">
+    <div class="bar"><i id="gBar"></i></div>
+    <div class="meta" id="gMeta"></div>
+    <div class="q" id="gQ" style="font-size:26px"></div>
+    <div class="choices" id="gChoices"></div>
+    <div class="fb" id="gFb"></div>
+    <div class="row hidden" id="gAfter"><button class="btn" onclick="gramNext()">Next ›</button></div>
+  </div>
+</section>
+
+<!-- FLASHCARDS -->
+<section class="screen" id="cards">
+  <button class="btn ghost back" id="cBack">‹ Back</button>
+  <div class="meta" id="cMeta" style="margin-bottom:10px"></div>
+  <div class="card flash" id="cCard" onclick="flip()">
+    <div class="term" id="cTerm"></div>
+    <div class="def hidden" id="cDef"></div>
+    <div class="tap" id="cTap">Tap to see the answer</div>
+  </div>
+  <div class="rate hidden" id="cRate">
+    <button class="r1" onclick="rate(1)">Again<small>didn't know</small></button>
+    <button class="r2" onclick="rate(2)">Hard<small>barely</small></button>
+    <button class="r3" onclick="rate(3)">Good<small>knew it</small></button>
+    <button class="r4" onclick="rate(4)">Easy<small>too easy</small></button>
+  </div>
+  <div class="card hidden" id="cDone" style="text-align:center">
+    <div class="big">🎉</div>
+    <div id="cDoneMsg">All done for now! These cards will come back when it's time to review.</div>
+    <div class="row"><button class="btn" id="cDoneBack">Back</button></div>
+  </div>
+</section>
+
+<!-- MY CARDS -->
+<section class="screen" id="mine">
+  <button class="btn ghost back" onclick="go('home')">‹ Home</button>
+  <h2>My cards</h2>
+  <div class="card">
+    <div class="meta" id="mineCount"></div>
+    <div class="row"><button class="btn" id="mineStudy" onclick="startDeck('mine')">Study my cards</button></div>
+  </div>
+  <div class="card">
+    <b>Add cards</b>
+    <p class="meta">One card per line: <b>front - back</b>. Great for spelling lists, class vocab, or facts to memorize.<br>
+    Example: <i>photosynthesis - how plants make food from sunlight</i></p>
+    <textarea id="mineText" placeholder="word - meaning"></textarea>
+    <div class="row">
+      <button class="btn" onclick="addMine()">Add these cards</button>
+      <button class="btn ghost" onclick="clearMine()">Delete all my cards</button>
+    </div>
+    <div class="fb" id="mineFb"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ---------- storage ----------
+var KEY = 'studybuddy.v1';
+var S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+S.cards = S.cards || {};      // spaced-repetition state per card id
+S.mine = S.mine || [];        // [{f,b}]
+S.days = S.days || {};        // 'YYYY-MM-DD' -> {q, right}
+S.best = S.best || {};        // math topic -> best score
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function logAnswer(right) {
+  var t = today(); var d = S.days[t] || (S.days[t] = { q: 0, right: 0 });
+  d.q++; if (right) d.right++; save();
+}
+function streak() {
+  var n = 0, d = new Date();
+  if (!S.days[today()]) d.setDate(d.getDate() - 1); // streak not broken until the day ends
+  for (;;) {
+    var k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    if (!S.days[k]) break; n++; d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+
+// ---------- helpers ----------
+function $(id) { return document.getElementById(id); }
+function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a || 1; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function go(id) {
+  var s = document.querySelectorAll('.screen');
+  for (var i = 0; i < s.length; i++) s[i].classList.remove('on');
+  $(id).classList.add('on'); window.scrollTo(0, 0);
+  if (id === 'home') refreshHome();
+  if (id === 'engMenu') refreshEng();
+}
+
+// ---------- fractions ----------
+function simp(n, d) { if (d < 0) { n = -n; d = -d; } var g = gcd(n, d); return [n / g, d / g]; }
+function fstr(n, d) { var f = simp(n, d); return f[1] === 1 ? String(f[0]) : f[0] + '/' + f[1]; }
+function mixed(n, d) {
+  var f = simp(n, d); n = f[0]; d = f[1];
+  if (d === 1 || Math.abs(n) < d) return fstr(n, d);
+  var w = Math.trunc(n / d), r = Math.abs(n % d);
+  return w + ' ' + r + '/' + d;
+}
+// parse "3/4", "1 1/2", "-2", "0.75" into [num, den]; null if not a number
+function parseNum(s) {
+  s = s.trim(); var m;
+  if ((m = s.match(/^(-?)(\d+)\s+(\d+)\/(\d+)$/))) { var d = +m[4]; if (!d) return null; var n = +m[2] * d + +m[3]; return [m[1] ? -n : n, d]; }
+  if ((m = s.match(/^(-?\d+)\/(-?\d+)$/))) { if (+m[2] === 0) return null; return [+m[1], +m[2]]; }
+  if ((m = s.match(/^-?\d*\.?\d+$/))) { var parts = s.split('.'); var p = parts[1] ? parts[1].length : 0; var den = Math.pow(10, p); return [Math.round(parseFloat(s) * den), den]; }
+  return null;
+}
+function sameValue(input, n, d) { var p = parseNum(input); return !!p && p[0] * d === n * p[1]; }
+
+// ---------- math generators (grade 6-7) ----------
+var DENS = [2, 3, 4, 5, 6, 8, 10, 12];
+function coprimeTop(b) { var a; do { a = ri(1, b - 1); } while (gcd(a, b) !== 1); return a; } // already-simplified fractions
+var MATH = [
+  { id: 'fracAdd', name: 'Add & subtract fractions', gen: function () {
+    var b = pick(DENS), d = pick(DENS), a = coprimeTop(b), c = coprimeTop(d);
+    var plus = Math.random() < 0.6 || a * d <= c * b; // keep subtraction answers positive
+    var L = b * d / gcd(b, d), A = a * L / b, C = c * L / d, N = plus ? A + C : A - C;
+    return { q: a + '/' + b + (plus ? ' + ' : ' − ') + c + '/' + d + ' = ?', n: N, d: L, fmt: 'Fraction answer, like 5/6 or 1 1/4',
+      steps: ['Find a common denominator: ' + L + '.', a + '/' + b + ' = ' + A + '/' + L + ' and ' + c + '/' + d + ' = ' + C + '/' + L + '.',
+        (plus ? 'Add' : 'Subtract') + ' the tops: ' + A + (plus ? ' + ' : ' − ') + C + ' = ' + N + ', so ' + N + '/' + L + '.',
+        'Simplify: ' + mixed(N, L) + '.'] };
+  } },
+  { id: 'fracMul', name: 'Multiply & divide fractions', gen: function () {
+    var b = pick(DENS), d = pick(DENS), a = coprimeTop(b), c = coprimeTop(d), div = Math.random() < 0.4;
+    var N = div ? a * d : a * c, D = div ? b * c : b * d;
+    var st = div ? ['Dividing means multiplying by the flip: ' + a + '/' + b + ' × ' + d + '/' + c + '.', 'Multiply tops and bottoms: ' + N + '/' + D + '.']
+                 : ['Multiply the tops: ' + a + ' × ' + c + ' = ' + N + '.', 'Multiply the bottoms: ' + b + ' × ' + d + ' = ' + D + '.'];
+    st.push('Simplify: ' + mixed(N, D) + '.');
+    return { q: a + '/' + b + (div ? ' ÷ ' : ' × ') + c + '/' + d + ' = ?', n: N, d: D, fmt: 'Fraction answer, like 3/8 or 1 1/2', steps: st };
+  } },
+  { id: 'dec', name: 'Decimals', gen: function () {
+    var t = ri(0, 2), x, y, q, ans, st;
+    if (t === 0) { x = ri(11, 999) / 100; y = ri(11, 999) / 100; ans = Math.round((x + y) * 100); q = x.toFixed(2) + ' + ' + y.toFixed(2); st = ['Line up the decimal points.', 'Add like whole numbers, then put the point back.']; }
+    else if (t === 1) { x = ri(500, 999) / 100; y = ri(11, 499) / 100; ans = Math.round((x - y) * 100); q = x.toFixed(2) + ' − ' + y.toFixed(2); st = ['Line up the decimal points.', 'Subtract, borrowing if you need to.']; }
+    else { x = ri(11, 99) / 10; y = ri(2, 9); ans = Math.round(x * y * 100); q = x.toFixed(1) + ' × ' + y; st = ['Ignore the point: ' + Math.round(x * 10) + ' × ' + y + ' = ' + Math.round(x * 10) * y + '.', 'There is 1 decimal place in the problem, so put 1 in the answer.']; }
+    st.push('Answer: ' + (ans / 100) + '.');
+    return { q: q + ' = ?', n: ans, d: 100, fmt: 'Decimal answer, like 4.35', steps: st };
+  } },
+  { id: 'pct', name: 'Percents', gen: function () {
+    var p = pick([5, 10, 15, 20, 25, 30, 40, 50, 60, 75]), n = ri(2, 20) * 20, ans = p * n / 100;
+    var shop = Math.random() < 0.5;
+    var q = shop ? 'A $' + n + ' jacket is ' + p + '% off. How many dollars do you save?' : 'What is ' + p + '% of ' + n + '?';
+    return { q: q, n: p * n, d: 100, fmt: 'Number answer', steps: ['Percent means "out of 100", so ' + p + '% = ' + p + '/100 = ' + (p / 100) + '.', 'Multiply: ' + (p / 100) + ' × ' + n + ' = ' + ans + '.'] };
+  } },
+  { id: 'ratio', name: 'Ratios & unit rates', gen: function () {
+    var k = ri(2, 9), n = ri(3, 8), total = k * n, m = ri(2, 12);
+    var item = pick([['pencils', 'pencil'], ['tickets', 'ticket'], ['apples', 'apple'], ['notebooks', 'notebook']]);
+    if (Math.random() < 0.5) return { q: n + ' ' + item[0] + ' cost $' + total + '. How much does 1 ' + item[1] + ' cost?', n: k, d: 1, fmt: 'Number answer',
+      steps: ['Unit rate = total ÷ number of items.', total + ' ÷ ' + n + ' = ' + k + ', so $' + k + ' each.'] };
+    return { q: n + ' ' + item[0] + ' cost $' + total + '. How much do ' + m + ' ' + item[0] + ' cost?', n: k * m, d: 1, fmt: 'Number answer',
+      steps: ['First find the cost of 1: ' + total + ' ÷ ' + n + ' = $' + k + '.', 'Then multiply: ' + k + ' × ' + m + ' = $' + k * m + '.'] };
+  } },
+  { id: 'int', name: 'Negative numbers', gen: function () {
+    var a = ri(-15, 15), b = ri(-15, 15), op = pick(['+', '−', '×']), ans, st;
+    if (op === '+') { ans = a + b; st = ['Start at ' + a + ' on the number line.', b >= 0 ? 'Adding a positive moves right ' + b + '.' : 'Adding a negative moves left ' + (-b) + '.']; }
+    else if (op === '−') { ans = a - b; st = ['Subtracting is adding the opposite: ' + a + ' + (' + (-b) + ').', 'Now add: ' + ans + '.']; }
+    else { a = ri(-9, 9); b = ri(-9, 9); ans = a * b; st = ['Multiply the sizes: ' + Math.abs(a) + ' × ' + Math.abs(b) + ' = ' + Math.abs(ans) + '.', 'Same signs → positive. Different signs → negative.']; }
+    st.push('Answer: ' + ans + '.');
+    return { q: a + ' ' + op + ' ' + (b < 0 ? '(' + b + ')' : b) + ' = ?', n: ans, d: 1, fmt: 'Use the − key for negatives', steps: st };
+  } },
+  { id: 'eq', name: 'Solve for x', gen: function () {
+    var x = ri(-6, 12), a = ri(2, 9), b = ri(1, 20), t = ri(0, 3);
+    if (t === 0) return { q: 'x + ' + b + ' = ' + (x + b), n: x, d: 1, fmt: 'What is x?', steps: ['Subtract ' + b + ' from both sides.', 'x = ' + (x + b) + ' − ' + b + ' = ' + x + '.'] };
+    if (t === 1) return { q: a + 'x = ' + a * x, n: x, d: 1, fmt: 'What is x?', steps: ['Divide both sides by ' + a + '.', 'x = ' + a * x + ' ÷ ' + a + ' = ' + x + '.'] };
+    if (t === 2) return { q: 'x ÷ ' + a + ' = ' + x, n: x * a, d: 1, fmt: 'What is x?', steps: ['Multiply both sides by ' + a + '.', 'x = ' + x + ' × ' + a + ' = ' + x * a + '.'] };
+    return { q: a + 'x + ' + b + ' = ' + (a * x + b), n: x, d: 1, fmt: 'What is x?', steps: ['Subtract ' + b + ' from both sides: ' + a + 'x = ' + a * x + '.', 'Divide by ' + a + ': x = ' + x + '.'] };
+  } },
+  { id: 'ops', name: 'Order of operations', gen: function () {
+    var a = ri(2, 12), b = ri(2, 9), c = ri(2, 9), t = ri(0, 2);
+    if (t === 0) return { q: a + ' + ' + b + ' × ' + c + ' = ?', n: a + b * c, d: 1, fmt: 'Number answer', steps: ['Multiply first: ' + b + ' × ' + c + ' = ' + b * c + '.', 'Then add: ' + a + ' + ' + b * c + ' = ' + (a + b * c) + '.'] };
+    if (t === 1) return { q: '(' + a + ' + ' + b + ') × ' + c + ' = ?', n: (a + b) * c, d: 1, fmt: 'Number answer', steps: ['Parentheses first: ' + a + ' + ' + b + ' = ' + (a + b) + '.', 'Then multiply: ' + (a + b) + ' × ' + c + ' = ' + (a + b) * c + '.'] };
+    var d = ri(2, 6), e = d * ri(1, 5);
+    return { q: a + ' × ' + b + ' − ' + e + ' ÷ ' + d + ' = ?', n: a * b - e / d, d: 1, fmt: 'Number answer', steps: ['Multiply and divide first, left to right: ' + a + ' × ' + b + ' = ' + a * b + ' and ' + e + ' ÷ ' + d + ' = ' + e / d + '.', 'Then subtract: ' + a * b + ' − ' + e / d + ' = ' + (a * b - e / d) + '.'] };
+  } }
+];
+MATH.push({ id: 'mix', name: '🎲 Mix of everything', gen: function () { return pick(MATH.slice(0, MATH.length - 1)).gen(); } });
+
+var M = null; // current math round
+function startMath(id) {
+  var topic = MATH.filter(function (t) { return t.id === id; })[0];
+  M = { topic: topic, i: 0, score: 0, cur: null, input: '', tries: 0 };
+  go('mathQuiz'); mathShow();
+}
+function mathShow() {
+  M.cur = M.topic.gen(); M.input = ''; M.tries = 0;
+  $('mMeta').textContent = M.topic.name + ' · Question ' + (M.i + 1) + ' of 10';
+  $('mBar').style.width = (M.i * 10) + '%';
+  $('mQ').textContent = M.cur.q; $('mFormat').textContent = M.cur.fmt;
+  $('mFb').className = 'fb'; $('mAfter').classList.add('hidden'); $('mPad').classList.remove('hidden');
+  drawInput();
+}
+function drawInput() {
+  var box = $('mAns');
+  if (M.input) { box.textContent = M.input; box.classList.remove('empty'); }
+  else { box.textContent = 'Type your answer'; box.classList.add('empty'); }
+}
+function key(k) {
+  if (!M) return;
+  if (k === 'del') M.input = M.input.slice(0, -1);
+  else if (k === 'ok') return mathCheck();
+  else if (M.input.length < 12) M.input += k;
+  drawInput();
+}
+function mathCheck() {
+  if (!M.input.trim()) return;
+  var c = M.cur, ok = sameValue(M.input, c.n, c.d), fb = $('mFb');
+  if (parseNum(M.input) === null) { fb.className = 'fb no'; fb.innerHTML = 'Hmm, that doesn\'t look like a number. Try something like <b>3/4</b>, <b>1 1/2</b>, or <b>2.5</b>.'; return; }
+  M.tries++;
+  if (ok) {
+    if (M.tries === 1) M.score++;
+    logAnswer(M.tries === 1);
+    var note = '';
+    var p = parseNum(M.input), s = simp(p[0], p[1]);
+    if (c.d !== 100 && (Math.abs(p[0]) !== Math.abs(s[0]) && M.input.indexOf('.') < 0)) note = ' Tip: you can simplify that to <b>' + mixed(c.n, c.d) + '</b>.';
+    fb.className = 'fb ok'; fb.innerHTML = pick(['Correct! 🎉', 'Nice work! ⭐', 'You got it! ✅', 'Exactly right! 🙌']) + note;
+    $('mPad').classList.add('hidden'); $('mAfter').classList.remove('hidden');
+  } else {
+    fb.className = 'fb no';
+    if (M.tries === 1) {
+      fb.innerHTML = 'Not quite. Here\'s a hint: ' + esc(c.steps[0]);
+      M.input = ''; drawInput();
+    } else {
+      logAnswer(false);
+      fb.innerHTML = 'The answer is <b>' + (c.d === 100 && c.fmt.indexOf('Decimal') === 0 ? c.n / 100 : mixed(c.n, c.d)) + '</b>. Here\'s how:<ol class="steps">' +
+        c.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
+      $('mPad').classList.add('hidden'); $('mAfter').classList.remove('hidden');
+    }
+  }
+}
+function mathNext() {
+  M.i++;
+  if (M.i < 10) return mathShow();
+  var id = M.topic.id, prev = S.best[id] || 0;
+  if (M.score > prev) { S.best[id] = M.score; save(); }
+  showResults(M.score, 10, M.score > prev && prev > 0, function () { go('mathMenu'); buildMathMenu(); }, function () { startMath(id); });
+}
+function showResults(score, total, newBest, back, again) {
+  $('rScore').textContent = score + '/' + total;
+  var pct = score / total;
+  $('rMsg').textContent = (newBest ? 'New personal best! ' : '') +
+    (pct === 1 ? 'Perfect round! 🏆' : pct >= 0.8 ? 'Great job! 🌟' : pct >= 0.5 ? 'Good effort, practice makes progress! 💪' : 'Keep going. Every round makes you stronger! 🌱');
+  $('rBack').onclick = back; $('rAgain').onclick = again;
+  go('results');
+}
+function buildMathMenu() {
+  $('mathTopics').innerHTML = MATH.map(function (t) {
+    var b = S.best[t.id];
+    return '<button class="tile math small" onclick="startMath(\'' + t.id + '\')"><b>' + t.name + '</b><span>' + (b != null ? 'Best: ' + b + '/10' : 'Not tried yet') + '</span></button>';
+  }).join('');
+}
+(function buildPad() {
+  var keys = ['7', '8', '9', '/', 'del', '4', '5', '6', '-', ' ', '1', '2', '3', '.', 'ok', '0'];
+  var label = { 'del': '⌫', 'ok': 'Check ✓', '-': '−', ' ': 'space', '/': '/' };
+  $('mPad').innerHTML = keys.map(function (k) {
+    var cls = k === 'ok' ? 'go' : '';
+    return '<button class="' + cls + '" onclick="key(\'' + k + '\')">' + (label[k] || k) + '</button>';
+  }).join('');
+})();
+
+// ---------- English content ----------
+var DECKS = {
+  vocab: [
+    ['analyze', 'to look closely at the parts of something to understand it'],
+    ['infer', 'to figure something out from clues instead of being told directly'],
+    ['evidence', 'facts or details that show something is true'],
+    ['summarize', 'to tell the main ideas in a short way'],
+    ['compare', 'to show how things are alike'],
+    ['contrast', 'to show how things are different'],
+    ['predict', 'to say what you think will happen next, using clues'],
+    ['significant', 'important or meaningful'],
+    ['relevant', 'connected to what you are talking about'],
+    ['perspective', 'a point of view; how someone sees things'],
+    ['reluctant', 'not wanting to do something'],
+    ['persuade', 'to get someone to agree or do something by giving reasons'],
+    ['abundant', 'more than enough; plenty'],
+    ['scarce', 'hard to find; not enough'],
+    ['resilient', 'able to bounce back after something hard'],
+    ['meticulous', 'very careful about small details'],
+    ['ambiguous', 'could mean more than one thing; unclear'],
+    ['empathy', 'understanding and sharing how someone else feels'],
+    ['consequence', 'something that happens because of an action'],
+    ['hypothesis', 'an educated guess you can test'],
+    ['elaborate', 'to add more detail; or, very detailed'],
+    ['diligent', 'hard-working and careful'],
+    ['obstacle', 'something that gets in the way'],
+    ['vivid', 'bright, clear, and full of detail'],
+    ['inevitable', 'sure to happen; can\'t be avoided'],
+    ['candid', 'honest and direct'],
+    ['tedious', 'long and boring'],
+    ['benevolent', 'kind and wanting to help others'],
+    ['skeptical', 'having doubts; not easily convinced'],
+    ['ominous', 'giving the feeling that something bad will happen']
+  ],
+  lit: [
+    ['theme', 'the message or lesson of a story'],
+    ['main idea', 'what a text is mostly about'],
+    ['plot', 'the events that happen in a story, in order'],
+    ['conflict', 'the problem or struggle in a story'],
+    ['climax', 'the most exciting turning point of a story'],
+    ['resolution', 'how the problem in a story is solved'],
+    ['setting', 'when and where a story happens'],
+    ['narrator', 'the voice telling the story'],
+    ['first person', 'the narrator is in the story and says "I"'],
+    ['third person', 'the narrator is outside the story and says "he," "she," "they"'],
+    ['simile', 'comparing two things using "like" or "as"'],
+    ['metaphor', 'comparing two things by saying one IS the other'],
+    ['personification', 'giving human traits to something that isn\'t human'],
+    ['hyperbole', 'a huge exaggeration ("I\'ve told you a million times")'],
+    ['onomatopoeia', 'a word that sounds like what it means (buzz, crash)'],
+    ['alliteration', 'repeating the same first sound (Sally sells seashells)'],
+    ['foreshadowing', 'hints about what will happen later'],
+    ['mood', 'the feeling the reader gets from a text'],
+    ['tone', 'the author\'s attitude toward the subject'],
+    ['claim', 'the main point an argument tries to prove'],
+    ['counterclaim', 'the opposite side of an argument'],
+    ['topic sentence', 'the sentence that tells what a paragraph is about'],
+    ['transition', 'a word that connects ideas (however, next, because)'],
+    ['context clues', 'nearby words that help you figure out a new word']
+  ]
+};
+// each question: [sentence/prompt, [choices], correct index, why]
+var GRAMMAR = {
+  homo: { name: 'Their / there / they\'re & more', qs: [
+    ['___ going to the park after school.', ['Their', 'There', 'They\'re'], 2, '"They\'re" = "they are."'],
+    ['The students forgot ___ backpacks.', ['their', 'there', 'they\'re'], 0, '"Their" shows something belongs to them.'],
+    ['Put the box over ___.', ['their', 'there', 'they\'re'], 1, '"There" is a place.'],
+    ['___ raining outside.', ['Its', 'It\'s'], 1, '"It\'s" = "it is."'],
+    ['The dog wagged ___ tail.', ['its', 'it\'s'], 0, '"Its" shows belonging. No apostrophe!'],
+    ['I want to go ___.', ['to', 'too', 'two'], 1, '"Too" means "also."'],
+    ['She has ___ cats.', ['to', 'too', 'two'], 2, '"Two" is the number 2.'],
+    ['___ turn is it?', ['Who\'s', 'Whose'], 1, '"Whose" asks who something belongs to.'],
+    ['___ coming to the party?', ['Who\'s', 'Whose'], 0, '"Who\'s" = "who is."'],
+    ['Is that ___ jacket?', ['your', 'you\'re'], 0, '"Your" shows belonging.'],
+    ['___ going to love this book.', ['Your', 'You\'re'], 1, '"You\'re" = "you are."'],
+    ['My brother is taller ___ me.', ['then', 'than'], 1, 'Use "than" to compare.'],
+    ['We ate dinner, and ___ we watched a movie.', ['then', 'than'], 0, 'Use "then" for time/order.'],
+    ['The rain will ___ the game.', ['affect', 'effect'], 0, '"Affect" is usually the action (verb).'],
+    ['The movie had cool special ___.', ['affects', 'effects'], 1, '"Effect" is usually the thing (noun).'],
+    ['Don\'t ___ your keys!', ['lose', 'loose'], 0, '"Lose" = can\'t find it. "Loose" = not tight.']
+  ] },
+  pos: { name: 'Parts of speech', qs: [
+    ['In "The <u>quick</u> fox ran," what is "quick"?', ['noun', 'verb', 'adjective', 'adverb'], 2, 'Adjectives describe nouns. "Quick" describes the fox.'],
+    ['In "She sang <u>loudly</u>," what is "loudly"?', ['adjective', 'adverb', 'verb', 'pronoun'], 1, 'Adverbs describe verbs. Many end in -ly.'],
+    ['In "The <u>mountain</u> was tall," what is "mountain"?', ['noun', 'verb', 'adjective', 'preposition'], 0, 'A noun is a person, place, thing, or idea.'],
+    ['In "We <u>jumped</u> into the lake," what is "jumped"?', ['noun', 'verb', 'adverb', 'conjunction'], 1, 'A verb is an action or state of being.'],
+    ['In "Give it to <u>her</u>," what is "her"?', ['noun', 'pronoun', 'adjective', 'preposition'], 1, 'Pronouns take the place of nouns.'],
+    ['In "The cat hid <u>under</u> the bed," what is "under"?', ['adverb', 'conjunction', 'preposition', 'verb'], 2, 'Prepositions show where or when (under, over, after).'],
+    ['In "I like pizza <u>but</u> not olives," what is "but"?', ['conjunction', 'preposition', 'adverb', 'pronoun'], 0, 'Conjunctions join words or ideas (and, but, or, so).'],
+    ['In "<u>Wow</u>, that was amazing!" what is "Wow"?', ['adjective', 'interjection', 'noun', 'adverb'], 1, 'Interjections show sudden feeling.'],
+    ['In "<u>Courage</u> helped him win," what is "courage"?', ['noun', 'verb', 'adjective', 'adverb'], 0, 'Ideas and feelings can be nouns too.'],
+    ['In "The test was <u>very</u> hard," what is "very"?', ['adjective', 'adverb', 'noun', 'verb'], 1, 'Adverbs can also describe adjectives ("very hard").'],
+    ['In "They <u>are</u> happy," what is "are"?', ['noun', 'verb', 'adjective', 'pronoun'], 1, '"Are" is a being verb (is, am, are, was, were).'],
+    ['In "<u>Several</u> birds landed," what is "several"?', ['adjective', 'adverb', 'pronoun', 'verb'], 0, '"Several" tells how many birds, so it describes a noun.']
+  ] },
+  punct: { name: 'Punctuation & sentences', qs: [
+    ['Which sentence is punctuated correctly?', ['I bought apples, bananas, and grapes.', 'I bought apples bananas, and grapes.', 'I bought, apples, bananas and grapes.'], 0, 'Use commas to separate items in a list.'],
+    ['Which is a run-on sentence?', ['I was tired, so I went to bed.', 'I was tired I went to bed.', 'Because I was tired, I went to bed.'], 1, 'Two complete thoughts need a period, a semicolon, or ", and/but/so."'],
+    ['Which is a sentence fragment?', ['The dog barked.', 'Running down the hall.', 'She smiled at me.'], 1, 'A fragment is missing a subject or verb, so it isn\'t a complete thought.'],
+    ['Which shows something belonging to ONE girl?', ['the girls\' bikes', 'the girl\'s bike', 'the girls bike'], 1, 'One owner: add \'s.'],
+    ['Which shows something belonging to MANY dogs?', ['the dog\'s bowls', 'the dogs\' bowls', 'the dogs bowls'], 1, 'Plural ending in s: add just an apostrophe after the s.'],
+    ['Which uses a semicolon correctly?', ['I love soccer; it\'s my favorite sport.', 'I love; soccer it\'s my favorite sport.', 'I love soccer; and basketball.'], 0, 'A semicolon joins two complete sentences that are closely related.'],
+    ['Which dialogue is punctuated correctly?', ['"Let\'s go," said Maya.', '"Let\'s go" said Maya.', '"Let\'s go", said Maya.'], 0, 'The comma goes INSIDE the quotation marks.'],
+    ['Which sentence needs a question mark?', ['I wonder where she went', 'Where did she go', 'Tell me where she went'], 1, 'Direct questions end in "?"'],
+    ['Which is correct?', ['Me and Sam went to the store.', 'Sam and I went to the store.', 'Sam and me went to the store.'], 1, 'Trick: remove "Sam and" and say "I went," not "me went."'],
+    ['Which is correct?', ['Each of the students have a book.', 'Each of the students has a book.'], 1, '"Each" is singular, so use "has."'],
+    ['Which uses a comma correctly after an intro word?', ['However the bus was late.', 'However, the bus was late.', 'However the bus, was late.'], 1, 'Put a comma after intro words like However, First, and Finally.'],
+    ['Which title is capitalized correctly?', ['The Lion and the mouse', 'The Lion And The Mouse', 'The Lion and the Mouse'], 2, 'Capitalize the important words; small words like "and"/"the" stay lowercase (unless first).']
+  ] },
+  fig: { name: 'Figurative language', qs: [
+    ['"Her smile was as bright as the sun." This is a…', ['simile', 'metaphor', 'personification', 'hyperbole'], 0, 'It compares using "as."'],
+    ['"The classroom was a zoo." This is a…', ['simile', 'metaphor', 'onomatopoeia', 'alliteration'], 1, 'It says one thing IS another, with no "like" or "as."'],
+    ['"The wind whispered through the trees." This is…', ['hyperbole', 'personification', 'simile', 'alliteration'], 1, 'Wind can\'t really whisper, so it\'s given a human action.'],
+    ['"I\'m so hungry I could eat a horse." This is…', ['hyperbole', 'metaphor', 'simile', 'personification'], 0, 'A huge exaggeration.'],
+    ['"The bees buzzed in the garden." "Buzzed" is…', ['alliteration', 'onomatopoeia', 'metaphor', 'simile'], 1, 'The word sounds like the noise it names.'],
+    ['"Peter Piper picked a peck of pickled peppers." This is…', ['alliteration', 'hyperbole', 'personification', 'simile'], 0, 'The same first sound repeats.'],
+    ['"He ran like the wind." This is a…', ['metaphor', 'simile', 'hyperbole', 'idiom'], 1, 'It compares using "like."'],
+    ['"It\'s raining cats and dogs" means…', ['animals are falling', 'it\'s raining very hard', 'pets are outside'], 1, 'That\'s an idiom: a saying that doesn\'t mean exactly what the words say.'],
+    ['"Time is a thief." This is a…', ['simile', 'metaphor', 'onomatopoeia', 'alliteration'], 1, 'It says time IS a thief.'],
+    ['"The old car groaned up the hill." This is…', ['personification', 'simile', 'alliteration', 'hyperbole'], 0, 'Cars can\'t groan like people, so it\'s given a human trait.']
+  ] }
+};
+
+// ---------- grammar quiz ----------
+var G = null;
+function startGram(id) {
+  var set = GRAMMAR[id];
+  G = { id: id, set: set, qs: shuffle(set.qs).slice(0, 10), i: 0, score: 0 };
+  go('gramQuiz'); gramShow();
+}
+function gramShow() {
+  var q = G.qs[G.i];
+  $('gMeta').textContent = G.set.name + ' · Question ' + (G.i + 1) + ' of ' + G.qs.length;
+  $('gBar').style.width = (G.i / G.qs.length * 100) + '%';
+  $('gQ').innerHTML = q[0].replace(/___/g, '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>');
+  var order = shuffle(q[1].map(function (c, i) { return i; }));
+  $('gChoices').innerHTML = order.map(function (i) { return '<button data-i="' + i + '" onclick="gramPick(' + i + ')">' + esc(q[1][i]) + '</button>'; }).join('');
+  $('gFb').className = 'fb'; $('gAfter').classList.add('hidden');
+}
+function gramPick(i) {
+  if (!$('gAfter').classList.contains('hidden')) return;
+  var q = G.qs[G.i], ok = i === q[2];
+  if (ok) G.score++;
+  logAnswer(ok);
+  var bs = $('gChoices').querySelectorAll('button');
+  for (var k = 0; k < bs.length; k++) {
+    var bi = +bs[k].getAttribute('data-i');
+    if (bi === q[2]) bs[k].className = 'right'; else if (bi === i) bs[k].className = 'wrong';
+  }
+  $('gFb').className = 'fb ' + (ok ? 'ok' : 'no');
+  $('gFb').textContent = (ok ? 'Correct! ' : 'Not quite. ') + q[3];
+  $('gAfter').classList.remove('hidden');
+}
+function gramNext() {
+  G.i++;
+  if (G.i < G.qs.length) return gramShow();
+  var key = 'g_' + G.id, prev = S.best[key] || 0, id = G.id;
+  if (G.score > prev) { S.best[key] = G.score; save(); }
+  showResults(G.score, G.qs.length, G.score > prev && prev > 0, function () { go('engMenu'); }, function () { startGram(id); });
+}
+
+// ---------- flashcards with spaced repetition ----------
+// Simple SM-2 style scheduler. Interval is in days; "Again" brings the card back this session.
+var DAY = 86400000, NEW_PER_DAY = 10;
+function deckCards(name) {
+  if (name === 'mine') return S.mine.map(function (c, i) { return { id: 'mine:' + c.f + '|' + c.b, f: c.f, b: c.b }; });
+  return DECKS[name].map(function (c) { return { id: name + ':' + c[0], f: c[0], b: c[1] }; });
+}
+function dueInfo(name) {
+  var now = Date.now(), due = 0, fresh = 0;
+  deckCards(name).forEach(function (c) { var s = S.cards[c.id]; if (!s) fresh++; else if (s.due <= now) due++; });
+  return { due: due, fresh: Math.min(fresh, NEW_PER_DAY), total: deckCards(name).length };
+}
+var C = null;
+function startDeck(name) {
+  var now = Date.now(), all = deckCards(name), due = [], fresh = [];
+  all.forEach(function (c) { var s = S.cards[c.id]; if (!s) fresh.push(c); else if (s.due <= now) due.push(c); });
+  var queue = shuffle(due).concat(shuffle(fresh).slice(0, NEW_PER_DAY));
+  var back = name === 'mine' ? 'mine' : 'engMenu';
+  C = { name: name, queue: queue, done: 0, back: back };
+  $('cBack').onclick = function () { go(back); if (back === 'mine') openMine(); };
+  $('cDoneBack').onclick = $('cBack').onclick;
+  go('cards'); cardShow();
+}
+function cardShow() {
+  var c = C.queue[0];
+  if (!c) {
+    $('cCard').classList.add('hidden'); $('cRate').classList.add('hidden'); $('cDone').classList.remove('hidden');
+    $('cMeta').textContent = '';
+    $('cDoneMsg').textContent = C.done ? 'All done for now! You reviewed ' + C.done + ' cards. They\'ll come back when it\'s time to review.' : 'Nothing to review right now. Come back tomorrow!';
+    return;
+  }
+  $('cDone').classList.add('hidden'); $('cCard').classList.remove('hidden');
+  $('cMeta').textContent = C.queue.length + ' left in this session' + (S.cards[c.id] ? '' : ' · new card');
+  $('cTerm').textContent = c.f; $('cDef').textContent = c.b;
+  $('cDef').classList.add('hidden'); $('cTap').classList.remove('hidden'); $('cRate').classList.add('hidden');
+}
+function flip() {
+  if (!C || !C.queue.length) return;
+  $('cDef').classList.remove('hidden'); $('cTap').classList.add('hidden'); $('cRate').classList.remove('hidden');
+}
+function rate(r) {
+  var c = C.queue.shift(), s = S.cards[c.id] || { ivl: 0, ease: 2.5, reps: 0 };
+  logAnswer(r >= 3);
+  if (r === 1) { s.ivl = 0; s.ease = Math.max(1.3, s.ease - 0.2); s.reps = 0; C.queue.splice(Math.min(3, C.queue.length), 0, c); }
+  else {
+    if (r === 2) { s.ivl = Math.max(1, Math.round(s.ivl * 1.2)); s.ease = Math.max(1.3, s.ease - 0.15); }
+    if (r === 3) s.ivl = s.reps === 0 ? 1 : s.reps === 1 ? 3 : Math.round(s.ivl * s.ease);
+    if (r === 4) { s.ivl = s.reps === 0 ? 4 : Math.round(s.ivl * s.ease * 1.3); s.ease += 0.15; }
+    s.reps++; C.done++;
+  }
+  s.due = r === 1 ? Date.now() : Date.now() + s.ivl * DAY - 3600000; // an hour early so "tomorrow" means tomorrow
+  S.cards[c.id] = s; save(); cardShow();
+}
+
+// ---------- my cards ----------
+function openMine() {
+  var n = S.mine.length, info = dueInfo('mine');
+  $('mineCount').textContent = n ? 'You have ' + n + ' cards. Ready to study: ' + (info.due + info.fresh) + '.' : 'No cards yet. Add some below!';
+  $('mineStudy').disabled = !n; $('mineStudy').style.opacity = n ? 1 : .4;
+  $('mineFb').className = 'fb';
+  go('mine');
+}
+function addMine() {
+  var lines = $('mineText').value.split(/\n/), added = 0, bad = 0;
+  lines.forEach(function (l) {
+    if (!l.trim()) return;
+    var m = l.match(/^(.+?)\s+[-–—:]\s+(.+)$/) || l.match(/^(.+?)[-–—:](.+)$/);
+    if (!m) { bad++; return; }
+    var f = m[1].trim(), b = m[2].trim();
+    if (S.mine.some(function (c) { return c.f === f && c.b === b; })) return;
+    S.mine.push({ f: f, b: b }); added++;
+  });
+  save(); $('mineText').value = '';
+  openMine();
+  $('mineFb').className = 'fb ' + (added ? 'ok' : 'no');
+  $('mineFb').textContent = 'Added ' + added + ' card' + (added === 1 ? '' : 's') + '.' + (bad ? ' ' + bad + ' line' + (bad === 1 ? '' : 's') + ' skipped. Use "front - back".' : '');
+}
+function clearMine() {
+  if (!S.mine.length || !confirm('Delete all ' + S.mine.length + ' of your cards?')) return;
+  Object.keys(S.cards).forEach(function (k) { if (k.indexOf('mine:') === 0) delete S.cards[k]; });
+  S.mine = []; save(); openMine();
+}
+
+// ---------- home / menus ----------
+function refreshHome() {
+  var n = streak();
+  $('streak').textContent = '🔥 ' + n + ' day' + (n === 1 ? '' : 's');
+  var d = S.days[today()];
+  $('todayStats').innerHTML = d ? 'Today you answered <b>' + d.q + '</b> questions and got <b>' + d.right + '</b> right. Keep it up!' : 'No practice yet today. Even 10 minutes counts!';
+  $('mineSub').textContent = S.mine.length ? S.mine.length + ' cards' : 'Make cards from class notes';
+}
+function refreshEng() {
+  ['vocab', 'lit'].forEach(function (n) {
+    var i = dueInfo(n);
+    $(n + 'Sub').textContent = (i.due + i.fresh) ? (i.due + i.fresh) + ' cards ready' : 'All caught up ✓';
+  });
+  $('gramTopics').innerHTML = Object.keys(GRAMMAR).map(function (k) {
+    var b = S.best['g_' + k];
+    return '<button class="tile eng small" onclick="startGram(\'' + k + '\')"><b>' + GRAMMAR[k].name + '</b><span>' + (b != null ? 'Best: ' + b + '/10' : 'Not tried yet') + '</span></button>';
+  }).join('');
+}
+buildMathMenu(); refreshHome();
+</script>
+</body>
+</html>
